@@ -1,0 +1,107 @@
+{
+  "name": "Boardwalk",
+  "water": [[-200, -200, -112, 200], [-200, 112, 200, 200]],
+  "note": "Studs. x grows to the east, z grows to the south, as in Roblox. Rectangles are [x0, z0, x1, z1]. Later areas lie on top of earlier ones. Everything outside the areas is a building or water.",
+  "areas": [
+    {"id": "ferry", "name": "Ferry", "label": [-17, 100], "rect": [-28, 88, 28, 112], "height": 0, "zone": "attack"},
+    {"id": "nets_road", "name": "", "rect": [-72, 92, -28, 104], "height": 0, "zone": "attack"},
+    {"id": "nets_road_n", "name": "", "rect": [-72, 84, -60, 104], "height": 0, "zone": "attack"},
+    {"id": "nets", "name": "Nets", "label": [-80, 74], "rect": [-94, 42, -60, 84], "height": 0, "zone": "attack"},
+    {"id": "nets_gate", "name": "", "rect": [-98, 42, -94, 52], "height": 0, "zone": "attack"},
+    {"id": "laundry_road", "name": "", "rect": [28, 92, 68, 104], "height": 0, "zone": "attack"},
+    {"id": "laundry_road_n", "name": "", "rect": [56, 84, 68, 104], "height": 0, "zone": "attack"},
+    {"id": "laundry", "name": "Laundry", "label": [76, 74], "rect": [56, 44, 96, 84], "height": 0, "zone": "attack"},
+    {"id": "nets_link", "name": "", "rect": [-60, 64, -16, 74], "height": 0, "zone": "attack"},
+    {"id": "laundry_link", "name": "", "rect": [14, 48, 56, 58], "height": 0, "zone": "attack"},
+    {"id": "steps", "name": "", "rect": [-16, 48, -4, 88], "height": 0, "zone": "attack"},
+    {"id": "steps_turn", "name": "Steps", "rect": [-16, 48, 14, 60], "height": 0, "zone": "attack"},
+    {"id": "steps_n", "name": "", "rect": [2, 24, 14, 60], "height": 0, "zone": "attack"},
+
+    {"id": "quay", "name": "Quay", "label": [-105, 38], "rect": [-112, -24, -98, 52], "height": 0, "zone": "a"},
+    {"id": "bakery", "name": "Bakery", "label": [-101, -70], "rect": [-116, -76, -64, -24], "height": 0, "zone": "a"},
+
+    {"id": "square", "name": "", "rect": [-32, -32, 32, 24], "height": 0, "zone": "mid"},
+    {"id": "basin", "name": "Basin", "label": [0, 7], "rect": [-20, -22, 20, 14], "height": -4, "zone": "mid"},
+    {"id": "west_drain", "name": "West Drain", "rect": [-44, -9, -20, 1], "height": -4, "zone": "mid"},
+    {"id": "west_ramp", "name": "", "rect": [-52, -9, -44, 1], "ramp": {"axis": "x", "from": 0, "to": -4}, "zone": "mid"},
+    {"id": "west_turn", "name": "", "rect": [-62, -44, -52, 1], "height": 0, "zone": "mid"},
+    {"id": "west_door", "name": "", "rect": [-64, -44, -52, -34], "height": 0, "zone": "mid"},
+    {"id": "east_drain", "name": "East Drain", "rect": [20, -9, 44, 1], "height": -4, "zone": "mid"},
+    {"id": "east_ramp", "name": "", "rect": [44, -9, 52, 1], "ramp": {"axis": "x", "from": -4, "to": 0}, "zone": "mid"},
+    {"id": "east_turn", "name": "", "rect": [52, -62, 62, 1], "height": 0, "zone": "mid"},
+    {"id": "east_door", "name": "", "rect": [52, -62, 64, -52], "height": 0, "zone": "mid"},
+
+    {"id": "alley_s", "name": "Alley", "label": [90, 34], "rect": [84, 4, 96, 44], "height": 0, "zone": "b"},
+    {"id": "alley_turn", "name": "", "rect": [66, -7, 96, 4], "height": 0, "zone": "b"},
+    {"id": "alley_n", "name": "", "rect": [66, -36, 78, 4], "height": 0, "zone": "b"},
+    {"id": "cold_hall", "name": "Cold Hall", "label": [94, -75], "rect": [64, -80, 112, -36], "height": 0, "zone": "b"},
+
+    {"id": "post", "name": "Post Office", "label": [12, -94], "rect": [-28, -100, 28, -60], "height": 0, "zone": "defense"},
+    {"id": "post_mid", "name": "", "rect": [-14, -60, -2, -32], "height": 0, "zone": "defense"},
+    {"id": "post_a", "name": "", "rect": [-64, -76, -28, -66], "height": 0, "zone": "defense"},
+    {"id": "post_b", "name": "", "rect": [28, -82, 64, -70], "height": 0, "zone": "defense"}
+  ],
+  "cover": [
+    {"what": "Windmill tower", "rect": [-4, -8, 4, 0], "height": 30},
+    {"what": "Sorting kiosk", "rect": [-16, -88, 8, -65], "height": 12},
+    {"what": "Ticket booth", "rect": [-6, 90, 8, 104], "height": 10},
+
+    {"what": "Bakery shop", "rect": [-82, -32, -64, -24], "height": 14},
+    {"what": "Oven", "rect": [-98, -62, -86, -50], "height": 14},
+    {"what": "Bread van", "rect": [-106, -42, -94, -36], "height": 8},
+    {"what": "Flour silo", "rect": [-78, -54, -70, -46], "height": 14},
+    {"what": "Flour sacks", "rect": [-86, -42, -80, -38], "height": 4},
+    {"what": "Bread racks", "rect": [-76, -76, -70, -66], "height": 8},
+    {"what": "Crates", "rect": [-112, -60, -106, -56], "height": 4},
+    {"what": "Fish stall", "rect": [-112, 10, -106, 18], "height": 8},
+    {"what": "Bollard crates", "rect": [-102, -10, -98, -6], "height": 4},
+    {"what": "Cable spools", "rect": [-84, 56, -76, 64], "height": 8},
+
+    {"what": "Ice machine", "rect": [86, -64, 96, -52], "height": 14},
+    {"what": "Freezer row", "rect": [72, -64, 78, -56], "height": 8},
+    {"what": "Stacked freezers", "rect": [70, -80, 76, -70], "height": 8},
+    {"what": "Shelf", "rect": [71, -49, 77, -43], "height": 8},
+    {"what": "Cold store", "rect": [96, -44, 112, -36], "height": 14},
+    {"what": "Cool boxes", "rect": [82, -48, 88, -44], "height": 4},
+    {"what": "Counter", "rect": [102, -70, 106, -60], "height": 4},
+    {"what": "Washing machines", "rect": [70, 60, 80, 66], "height": 8},
+    {"what": "Laundry cart", "rect": [84, 19, 88, 25], "height": 4},
+
+    {"what": "Pipe valve", "rect": [-62, -25, -58, -19], "height": 8},
+    {"what": "Pipe valve", "rect": [58, -21, 62, -15], "height": 8},
+    {"what": "Ice boxes", "rect": [52, -42, 56, -36], "height": 4}
+  ],
+  "sites": {
+    "A": {"rect": [-104, -66, -78, -40], "area": "bakery"},
+    "B": {"rect": [78, -70, 100, -44], "area": "cold_hall"}
+  },
+  "spawns": {"attack": [17, 98], "defense": [-4, -94]},
+  "openings": [
+    {"id": "A1", "name": "Quay into Bakery", "line": [-112, -24, -98, -24], "site": "A"},
+    {"id": "A2", "name": "West Drain into Bakery", "line": [-64, -44, -64, -34], "site": "A"},
+    {"id": "A3", "name": "Post Office to Bakery", "line": [-64, -76, -64, -66], "defense": "A"},
+    {"id": "B1", "name": "Alley into Cold Hall", "line": [66, -36, 78, -36], "site": "B"},
+    {"id": "B2", "name": "East Drain into Cold Hall", "line": [64, -62, 64, -52], "site": "B"},
+    {"id": "B3", "name": "Post Office to Cold Hall", "line": [64, -80, 64, -70], "defense": "B"},
+    {"id": "M1", "name": "Steps into the square", "line": [2, 24, 14, 24]},
+    {"id": "M2", "name": "Post Office into the square", "line": [-14, -32, -2, -32]}
+  ],
+  "barriers": {
+    "attack": [
+      {"name": "Nets", "line": [-72, 84, -60, 84]},
+      {"name": "Steps", "line": [-16, 88, -4, 88]},
+      {"name": "Laundry", "line": [56, 84, 68, 84]}
+    ],
+    "defense": [
+      {"name": "Quay", "line": [-112, -24, -98, -24]},
+      {"name": "West Drain", "line": [-64, -44, -64, -34]},
+      {"name": "Square", "line": [-14, -60, -2, -60]},
+      {"name": "East Drain", "line": [64, -62, 64, -52]},
+      {"name": "Alley", "line": [66, -36, 78, -36]}
+    ]
+  },
+  "orbs": [
+    {"name": "Quay", "at": [-102, 26]},
+    {"name": "Alley", "at": [90, 8]}
+  ]
+}

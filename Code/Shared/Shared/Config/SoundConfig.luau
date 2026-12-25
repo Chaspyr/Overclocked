@@ -1,0 +1,91 @@
+--!strict
+-- Every sound in the game. Audio/make_sounds.py and Audio/make_gun_sounds.py make the files, and also print these volumes.
+-- A number at the end is one of several versions, see Sounds.PlayVersion.
+-- Range: at this many studs the sound is gone. Without it, the sound only plays straight in the ears of one player.
+-- Floor: never gets quieter than this part of its volume, so the whole map hears it.
+-- ThroughWalls: walls don't muffle it.
+-- Shot: in a large fight, the quietest of these are left out first.
+-- An empty Asset is silent.
+
+export type Sound = { Asset: string, Volume: number, Range: number?, Floor: number?, ThroughWalls: boolean?, Shot: boolean? }
+
+return table.freeze({
+	Dash = { Asset = "rbxassetid://89710348055516", Volume = 0.57, Range = 70 },
+	StrobeThrow = { Asset = "rbxassetid://83064563012147", Volume = 0.33, Range = 30 },
+	StrobeBounce1 = { Asset = "rbxassetid://100563985895980", Volume = 0.45, Range = 50 },
+	StrobeBounce2 = { Asset = "rbxassetid://120448201366730", Volume = 0.39, Range = 50 },
+	StrobeBounce3 = { Asset = "rbxassetid://138391461399869", Volume = 0.48, Range = 50 },
+	Strobe = { Asset = "rbxassetid://103853461969343", Volume = 1.07, Range = 100 },
+	Blinded = { Asset = "rbxassetid://82397931848956", Volume = 0.07 },
+	RedlineStart = { Asset = "rbxassetid://134439375032801", Volume = 0.93, Range = 100 },
+	RedlineLoop = { Asset = "rbxassetid://96496123385664", Volume = 0.26, Range = 30 },
+	RedlineLonger = { Asset = "rbxassetid://73195925972432", Volume = 0.39, Range = 30 },
+	RedlineEnd = { Asset = "rbxassetid://136760652025231", Volume = 0.53, Range = 30 },
+
+	Vapor = { Asset = "rbxassetid://131358911480491", Volume = 0.66, Range = 70 },
+	VaporInside = { Asset = "rbxassetid://94200042266621", Volume = 0.14 },
+	VaporEnd = { Asset = "rbxassetid://77914739984281", Volume = 0.25, Range = 40 },
+	CoolantStart = { Asset = "rbxassetid://104683076574247", Volume = 0.81, Range = 70 },
+	CoolantLies = { Asset = "rbxassetid://99780453081630", Volume = 0.64, Range = 25 },
+	CoolantEnd = { Asset = "rbxassetid://137439516758520", Volume = 0.33, Range = 40 },
+	Blackout = { Asset = "rbxassetid://88357538829153", Volume = 0.89, Range = 150, Floor = 0.3, ThroughWalls = true },
+	BlackoutHum = { Asset = "rbxassetid://92400552524586", Volume = 0.4, Range = 25 },
+	BlackoutEnd = { Asset = "rbxassetid://89008819172147", Volume = 0.76, Range = 100 },
+
+	OverclockReady = { Asset = "rbxassetid://124856262841457", Volume = 0.25 },
+	CantUse = { Asset = "rbxassetid://109807372264040", Volume = 0.63 },
+
+	OrbCapture = { Asset = "rbxassetid://113288224289326", Volume = 0.3, Range = 65 },
+	OrbTaken = { Asset = "rbxassetid://95393335296553", Volume = 0.35, Range = 65 },
+
+	Step1 = { Asset = "rbxassetid://128490403754884", Volume = 0.49, Range = 65 },
+	Step2 = { Asset = "rbxassetid://139347158058920", Volume = 0.64, Range = 65 },
+	Step3 = { Asset = "rbxassetid://138005364647100", Volume = 0.6, Range = 65 },
+	Step4 = { Asset = "rbxassetid://83026981234003", Volume = 0.75, Range = 65 },
+	Step5 = { Asset = "rbxassetid://117821353168992", Volume = 0.57, Range = 65 },
+	Step6 = { Asset = "rbxassetid://71522560483750", Volume = 0.69, Range = 65 },
+	Landing1 = { Asset = "rbxassetid://110900662192195", Volume = 0.74, Range = 65 },
+	Landing2 = { Asset = "rbxassetid://110220723404300", Volume = 0.88, Range = 65 },
+	ShotSniper = { Asset = "rbxassetid://137968916921237", Volume = 0.87, Range = 250, Floor = 0.15, Shot = true },
+	ShotShotgun = { Asset = "rbxassetid://75009525945007", Volume = 0.97, Range = 250, Floor = 0.15, Shot = true },
+	ShotDesertEagle = { Asset = "rbxassetid://94848968452041", Volume = 0.73, Range = 250, Floor = 0.15, Shot = true },
+	ShotLMG1 = { Asset = "rbxassetid://117202951887710", Volume = 0.97, Range = 250, Floor = 0.15, Shot = true },
+	ShotLMG2 = { Asset = "rbxassetid://107076368958637", Volume = 0.96, Range = 250, Floor = 0.15, Shot = true },
+	ShotLMG3 = { Asset = "rbxassetid://104672986199977", Volume = 0.85, Range = 250, Floor = 0.15, Shot = true },
+	ShotAK471 = { Asset = "rbxassetid://86766849049861", Volume = 0.72, Range = 250, Floor = 0.15, Shot = true },
+	ShotAK472 = { Asset = "rbxassetid://136141408021980", Volume = 0.76, Range = 250, Floor = 0.15, Shot = true },
+	ShotAK473 = { Asset = "rbxassetid://114693187949821", Volume = 0.6, Range = 250, Floor = 0.15, Shot = true },
+	ShotPistol1 = { Asset = "rbxassetid://79384553172007", Volume = 0.75, Range = 250, Floor = 0.15, Shot = true },
+	ShotPistol2 = { Asset = "rbxassetid://109674533746449", Volume = 0.62, Range = 250, Floor = 0.15, Shot = true },
+	ShotPistol3 = { Asset = "rbxassetid://89096484694499", Volume = 0.7, Range = 250, Floor = 0.15, Shot = true },
+	ShotMP51 = { Asset = "rbxassetid://114799419434482", Volume = 0.57, Range = 250, Floor = 0.15, Shot = true },
+	ShotMP52 = { Asset = "rbxassetid://129960802938521", Volume = 0.59, Range = 250, Floor = 0.15, Shot = true },
+	ShotMP53 = { Asset = "rbxassetid://78816923554877", Volume = 0.59, Range = 250, Floor = 0.15, Shot = true },
+	ShotM41 = { Asset = "rbxassetid://102076555446426", Volume = 0.32, Range = 60, Shot = true },
+	ShotM42 = { Asset = "rbxassetid://121164906581285", Volume = 0.34, Range = 60, Shot = true },
+	ShotM43 = { Asset = "rbxassetid://138958109921603", Volume = 0.32, Range = 60, Shot = true },
+	PistolMagazineOut = { Asset = "rbxassetid://74474786010426", Volume = 0.56, Range = 30 },
+	PistolMagazineIn = { Asset = "rbxassetid://118030804894763", Volume = 0.58, Range = 30 },
+	PistolSlide = { Asset = "rbxassetid://97120390554778", Volume = 0.87, Range = 30 },
+	RifleMagazineOut = { Asset = "rbxassetid://112990458279056", Volume = 0.49, Range = 30 },
+	RifleMagazineIn = { Asset = "rbxassetid://124774738929015", Volume = 0.8, Range = 30 },
+	RifleBolt = { Asset = "rbxassetid://89372542733231", Volume = 0.86, Range = 30 },
+	ShotgunShell = { Asset = "rbxassetid://110040044916459", Volume = 0.56, Range = 30 },
+	ShotgunPump = { Asset = "rbxassetid://109111661767201", Volume = 0.74, Range = 30 },
+	SniperBolt = { Asset = "rbxassetid://115541563279064", Volume = 1.03, Range = 30 },
+	DrawPistol = { Asset = "rbxassetid://89492652902839", Volume = 0.24, Range = 20 },
+	DrawRifle = { Asset = "rbxassetid://93258386865232", Volume = 0.43, Range = 20 },
+	DrawKnife = { Asset = "rbxassetid://133092412644827", Volume = 0.17, Range = 20 },
+	EmptyClick = { Asset = "rbxassetid://128652455548114", Volume = 0.63 },
+	KnifeCut1 = { Asset = "rbxassetid://121480786842363", Volume = 0.28, Range = 20 },
+	KnifeCut2 = { Asset = "rbxassetid://138422863433831", Volume = 0.35, Range = 20 },
+	KnifeHit = { Asset = "rbxassetid://73247070646574", Volume = 0.95, Range = 40 },
+	Hit = { Asset = "rbxassetid://115847988955989", Volume = 0.68 },
+	HitHead = { Asset = "rbxassetid://101024867863286", Volume = 0.47 },
+	Eliminated = { Asset = "rbxassetid://90759788938824", Volume = 0.7 },
+	BeingHit = { Asset = "rbxassetid://103510678118185", Volume = 0.85 },
+	NearMiss1 = { Asset = "rbxassetid://83382474914351", Volume = 0.42, Range = 30 },
+	NearMiss2 = { Asset = "rbxassetid://99316349562434", Volume = 0.53, Range = 30 },
+	WallHit1 = { Asset = "rbxassetid://109359128198848", Volume = 0.64, Range = 30 },
+	WallHit2 = { Asset = "rbxassetid://133712494177057", Volume = 0.91, Range = 30 },
+} :: { [string]: Sound })

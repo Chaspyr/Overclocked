@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="860" fill="#F5F1E6"/>
+  <text x="40" y="42" font-size="30" font-weight="800" fill="#262B40">Haze: proposal</text>
+  <text x="40" y="66" font-size="15" fill="#555B6A">A flat sketch of the idea and the colors, not a model.</text>
+  <rect x="40" y="80" width="1120" height="620" rx="10" fill="#E9DDC6"/>
+  <rect x="40" y="650" width="1120" height="50" fill="#A3A6AB"/>
+
+  <defs>
+    <!-- One leg, her left. Mirrored for the other. -->
+    <g id="leg">
+      <polygon points="2,398 60,398 68,470 66,555 58,580 18,580 10,555 6,470" fill="#5B3A5E"/>
+      <polygon points="42,398 60,398 68,470 66,555 58,580 44,580 50,480" fill="#4A2E4D"/>
+      <polygon points="46,452 68,456 67,496 48,492" fill="#6E4A71"/>
+      <polygon points="14,572 64,572 66,598 12,598" fill="#6B7180"/>
+      <polygon points="14,581 65,581 65,587 13,587" fill="#7B5CF0"/>
+      <polygon points="10,598 68,598 74,628 74,640 6,640 6,628" fill="#54403A"/>
+      <polygon points="6,630 74,630 74,640 6,640" fill="#262B40"/>
+    </g>
+  </defs>
+
+  <!-- FRONT -->
+  <g transform="translate(250 20)">
+    <use href="#leg"/>
+    <use href="#leg" transform="scale(-1 1)"/>
+    <!-- tank seen behind the shoulders -->
+    <polygon points="-34,214 -20,204 20,204 34,214 34,240 -34,240" fill="#555B6A"/>
+    <!-- her right arm: long, loose sleeve -->
+    <polygon points="-58,224 -92,238 -106,290 -106,372 -92,384 -74,380 -70,300" fill="#2B5A4E"/>
+    <polygon points="-92,238 -106,290 -106,372 -96,380 -94,300" fill="#1F453B"/>
+    <polygon points="-106,364 -76,364 -76,382 -104,382" fill="#3A7464"/>
+    <polygon points="-102,382 -78,382 -76,408 -84,426 -98,424 -106,404" fill="#EBC3AB"/>
+    <!-- her left arm: sleeve pushed up, hose along the arm -->
+    <polygon points="58,224 92,238 106,290 104,318 74,318 70,290" fill="#2B5A4E"/>
+    <polygon points="92,238 106,290 104,318 92,318 90,280" fill="#1F453B"/>
+    <polygon points="70,304 108,304 108,324 70,324" fill="#3A7464"/>
+    <polygon points="76,324 102,324 98,382 80,382" fill="#EBC3AB"/>
+    <polygon points="80,382 100,382 106,404 98,426 84,426 76,406" fill="#EBC3AB"/>
+    <polyline points="84,232 98,286 98,302" fill="none" stroke="#7B5CF0" stroke-width="9"/>
+    <polyline points="98,326 95,362" fill="none" stroke="#7B5CF0" stroke-width="9"/>
+    <polygon points="74,358 106,358 106,380 74,380" fill="#3B4152"/>
+    <polygon points="88,362 104,362 104,390 92,390" fill="#6B7180"/>
+    <!-- hoodie -->
+    <polygon points="-60,222 60,222 74,258 74,396 -74,396 -74,258" fill="#2B5A4E"/>
+    <polygon points="-74,382 74,382 72,400 -72,400" fill="#1F453B"/>
+    <polygon points="-20,318 20,318 26,366 -26,366" fill="#3A7464"/>
+    <!-- vest -->
+    <polygon points="22,222 58,222 70,260 70,372 22,372 14,300" fill="#3B4152"/>
+    <polygon points="-22,222 -58,222 -70,260 -70,372 -22,372 -14,300" fill="#3B4152"/>
+    <polygon points="58,222 70,260 70,372 54,372 54,262" fill="#262B40"/>
+    <polygon points="28,322 62,322 62,362 28,362" fill="#555B6A"/>
+    <polygon points="28,322 62,322 62,332 28,332" fill="#6B7180"/>
+    <polygon points="-28,322 -62,322 -62,362 -28,362" fill="#555B6A"/>
+    <polygon points="-28,322 -62,322 -62,332 -28,332" fill="#6B7180"/>
+    <!-- reflector -->
+    <line x1="-46" y1="268" x2="-46" y2="284" stroke="#6B7180" stroke-width="3"/>
+    <polygon points="-52,283 -40,283 -34,291 -34,301 -40,309 -52,309 -58,301 -58,291" fill="#DADFE3"/>
+    <polygon points="-46,288 -39,296 -46,304 -53,296" fill="#A6ADB5"/>
+    <!-- belt and smoke canisters -->
+    <rect x="-64" y="396" width="128" height="16" fill="#54403A"/>
+    <rect x="-10" y="394" width="20" height="20" fill="#6B7180"/>
+    <g id="can">
+      <polygon points="-62,402 -46,402 -36,412 -36,430 -46,440 -62,440 -72,430 -72,412" fill="#555B6A"/>
+      <rect x="-72" y="416" width="36" height="10" fill="#7B5CF0"/>
+      <rect x="-59" y="395" width="10" height="8" fill="#262B40"/>
+    </g>
+    <use href="#can" transform="translate(40 2)"/>
+    <!-- gloves in the belt -->
+    <polygon points="28,404 48,404 52,432 46,446 32,446 26,430" fill="#A6ADB5"/>
+    <line x1="36" y1="430" x2="36" y2="446" stroke="#6B7180" stroke-width="3"/>
+    <line x1="43" y1="430" x2="43" y2="446" stroke="#6B7180" stroke-width="3"/>
+    <!-- neck and hood -->
+    <polygon points="-52,226 -40,200 40,200 52,226 0,262" fill="#7B5CF0"/>
+    <polygon points="-22,190 22,190 24,222 0,242 -24,222" fill="#D3A78F"/>
+    <polygon points="-60,228 -44,196 -34,204 -28,226 0,252 28,226 34,204 44,196 60,228 0,276" fill="#3A7464"/>
+    <line x1="-12" y1="262" x2="-13" y2="300" stroke="#E9DDC6" stroke-width="4"/>
+    <line x1="12" y1="262" x2="13" y2="292" stroke="#E9DDC6" stroke-width="4"/>
+    <!-- bun, hair, face -->
+    <polygon points="6,78 20,73 34,78 40,90 32,104 8,104 0,90" fill="#AD853B"/>
+    <polygon points="-54,150 -55,112 -40,90 0,82 40,90 55,112 54,150 48,172 -48,172" fill="#D0A552"/>
+    <polygon points="-46,122 46,122 49,152 44,180 22,205 -22,205 -44,180 -49,152" fill="#EBC3AB"/>
+    <polygon points="26,122 46,122 49,152 44,180 22,205 10,205 34,176" fill="#D3A78F" opacity=".6"/>
+    <polygon points="48,142 57,140 57,160 48,166" fill="#EBC3AB"/>
+    <polygon points="-52,150 -50,112 0,98 50,112 52,150 44,134 24,118 -4,112 -28,126 -44,138" fill="#D0A552"/>
+    <polygon points="-4,112 24,118 44,134 52,150 50,112 0,98" fill="#E0BC72"/>
+    <polyline points="-46,136 -50,160 -46,184" fill="none" stroke="#D0A552" stroke-width="5"/>
+    <!-- eyes: heavy lids, no hurry -->
+    <polygon points="-34,148 -12,148 -11,156 -18,161 -29,161 -35,156" fill="#F5EDDC"/>
+    <polygon points="34,148 12,148 11,156 18,161 29,161 35,156" fill="#F5EDDC"/>
+    <rect x="-27" y="149" width="10" height="11" fill="#262B40"/>
+    <rect x="17" y="149" width="10" height="11" fill="#262B40"/>
+    <polygon points="-36,146 -11,146 -10,152 -36,153" fill="#D3A78F"/>
+    <polygon points="36,146 11,146 10,152 36,153" fill="#D3A78F"/>
+    <line x1="-37" y1="153" x2="-9" y2="152" stroke="#4E3529" stroke-width="2.5"/>
+    <line x1="37" y1="153" x2="9" y2="152" stroke="#4E3529" stroke-width="2.5"/>
+    <polygon points="-39,138 -30,131 -12,131 -12,135 -29,136 -38,142" fill="#AD853B"/>
+    <polygon points="39,138 30,131 12,131 12,135 29,136 38,142" fill="#AD853B"/>
+    <polygon points="-3,152 4,152 8,172 -6,172" fill="#D3A78F"/>
+    <polyline points="-17,180 -8,186 6,187 18,178" fill="none" stroke="#8A5640" stroke-width="4"/><line x1="20" y1="174" x2="22" y2="181" stroke="#BF8A6C" stroke-width="2.5"/><polyline points="38,152 43,149" fill="none" stroke="#BF8A6C" stroke-width="2"/><polyline points="-38,152 -43,149" fill="none" stroke="#BF8A6C" stroke-width="2"/>
+    <!-- headphones: one ear free -->
+    <path d="M-57 138 L-54 106 L-36 84 L0 77 L36 84 L54 106 L58 126" fill="none" stroke="#262B40" stroke-width="9"/>
+    <polygon points="-66,130 -54,124 -48,130 -48,166 -54,172 -66,166" fill="#262B40"/>
+    <polygon points="-67,136 -60,134 -60,162 -67,160" fill="#7B5CF0"/>
+    <polygon points="52,120 62,118 67,124 66,142 57,142" fill="#262B40"/>
+    <polygon points="61,122 67,125 66,140 61,140" fill="#7B5CF0"/>
+  </g>
+
+  <!-- SIDE, her left side; she faces left -->
+  <g transform="translate(600 20)">
+    <polygon points="-30,398 30,398 34,470 30,555 24,580 -20,580 -28,550 -32,470" fill="#5B3A5E"/>
+    <polygon points="4,398 30,398 34,470 30,555 24,580 6,580 12,480" fill="#4A2E4D"/>
+    <polygon points="-18,452 14,452 14,496 -18,496" fill="#6E4A71"/>
+    <rect x="-24" y="572" width="50" height="26" fill="#6B7180"/>
+    <rect x="-24" y="581" width="50" height="6" fill="#7B5CF0"/>
+    <polygon points="-26,598 28,598 32,640 -72,640 -70,618 -50,608" fill="#54403A"/>
+    <rect x="-73" y="630" width="105" height="10" fill="#262B40"/>
+    <!-- tank on the back -->
+    <polygon points="46,246 56,246 66,264 69,300 66,336 56,352 46,352" fill="#555B6A"/>
+    <polygon points="46,290 69,290 69,306 46,306" fill="#7B5CF0"/>
+    <polygon points="48,234 62,234 65,247 46,247" fill="#6B7180"/>
+    <rect x="51" y="225" width="8" height="10" fill="#262B40"/>
+    <!-- body -->
+    <polygon points="-34,224 40,220 50,262 48,396 -46,396 -50,280" fill="#2B5A4E"/>
+    <polygon points="-46,382 48,382 46,400 -44,400" fill="#1F453B"/>
+    <polygon points="-34,226 38,222 48,262 48,372 -46,372 -48,284" fill="#3B4152"/>
+    <rect x="-38" y="396" width="78" height="16" fill="#54403A"/>
+    <polygon points="-34,404 -16,404 -12,432 -18,446 -30,446 -36,430" fill="#A6ADB5"/>
+    <!-- hood -->
+    <polygon points="-34,232 -22,204 20,196 46,200 58,222 50,250 26,256 -8,244" fill="#3A7464"/>
+    <polygon points="-24,206 22,194 34,204 -14,226" fill="#7B5CF0"/>
+    <!-- arm with hose -->
+    <polygon points="-22,232 18,230 26,270 22,318 -20,318 -26,276" fill="#2B5A4E"/>
+    <polygon points="4,231 18,230 26,270 22,318 8,318 12,276" fill="#1F453B"/>
+    <polygon points="-24,304 26,304 26,324 -24,324" fill="#3A7464"/>
+    <polygon points="-14,324 16,324 12,382 -12,382" fill="#EBC3AB"/>
+    <polygon points="-12,382 12,382 14,406 4,426 -12,426 -20,406" fill="#EBC3AB"/>
+    <polyline points="56,270 34,246 8,250 0,302" fill="none" stroke="#7B5CF0" stroke-width="9"/>
+    <line x1="0" y1="326" x2="0" y2="362" stroke="#7B5CF0" stroke-width="9"/>
+    <rect x="-17" y="358" width="34" height="22" fill="#3B4152"/>
+    <rect x="-7" y="362" width="14" height="28" fill="#6B7180"/>
+    <!-- head -->
+    <polygon points="-18,188 20,188 22,212 -14,220" fill="#D3A78F"/>
+    <polygon points="38,86 54,80 68,88 72,104 64,120 46,122 34,108" fill="#AD853B"/>
+    <polygon points="40,90 54,84 60,98 46,108" fill="#D0A552"/>
+    <polygon points="-48,120 10,112 40,140 30,184 -8,204 -40,204 -48,186 -58,170 -50,152" fill="#EBC3AB"/>
+    <polygon points="-50,126 -44,96 -10,80 28,84 50,108 50,150 36,184 18,186 14,150 -10,122 -34,118" fill="#D0A552"/>
+    <polygon points="-44,96 -10,80 28,84 50,108 20,102 -14,104" fill="#E0BC72"/>
+    <polygon points="-46,148 -32,148 -32,159 -44,159" fill="#F5EDDC"/>
+    <rect x="-45" y="149" width="7" height="10" fill="#262B40"/>
+    <polygon points="-49,142 -30,143 -30,152 -48,152" fill="#D3A78F"/>
+    <line x1="-48" y1="152" x2="-30" y2="152" stroke="#4E3529" stroke-width="2.5"/>
+    <polygon points="-50,134 -28,135 -28,140 -50,139" fill="#AD853B"/>
+    <polyline points="-47,184 -38,186 -28,178" fill="none" stroke="#8A5640" stroke-width="3.5"/>
+    <polygon points="0,140 12,140 14,154 6,166 0,160" fill="#D3A78F"/>
+    <path d="M2 78 L10 77 L30 120" fill="none" stroke="#262B40" stroke-width="9"/>
+    <polygon points="20,116 36,112 46,124 46,146 36,158 22,154 14,142 14,126" fill="#262B40"/>
+    <polygon points="24,122 34,120 40,128 40,142 34,150 25,148 20,140 20,130" fill="#7B5CF0"/>
+  </g>
+
+  <!-- BACK -->
+  <g transform="translate(950 20)">
+    <use href="#leg"/>
+    <use href="#leg" transform="scale(-1 1)"/>
+    <!-- her left arm is on the left here -->
+    <polygon points="-58,224 -92,238 -106,290 -104,318 -74,318 -70,290" fill="#2B5A4E"/>
+    <polygon points="-70,304 -108,304 -108,324 -70,324" fill="#3A7464"/>
+    <polygon points="-76,324 -102,324 -98,382 -80,382" fill="#EBC3AB"/>
+    <polygon points="-80,382 -100,382 -106,404 -98,426 -84,426 -76,406" fill="#EBC3AB"/>
+    <rect x="-106" y="358" width="32" height="22" fill="#3B4152"/>
+    <polygon points="58,224 92,238 106,290 106,372 92,384 74,380 70,300" fill="#2B5A4E"/>
+    <polygon points="92,238 106,290 106,372 96,380 94,300" fill="#1F453B"/>
+    <polygon points="106,364 76,364 76,382 104,382" fill="#3A7464"/>
+    <polygon points="102,382 78,382 76,408 84,426 98,424 106,404" fill="#EBC3AB"/>
+    <polygon points="-60,222 60,222 74,258 74,396 -74,396 -74,258" fill="#2B5A4E"/>
+    <polygon points="-74,382 74,382 72,400 -72,400" fill="#1F453B"/>
+    <polygon points="-58,222 58,222 70,260 70,372 -70,372 -70,260" fill="#3B4152"/>
+    <rect x="-64" y="396" width="128" height="16" fill="#54403A"/>
+    <use href="#can" transform="scale(-1 1)"/>
+    <!-- hose -->
+    <polyline points="-34,280 -62,250 -90,262 -100,302" fill="none" stroke="#7B5CF0" stroke-width="9"/>
+    <line x1="-98" y1="326" x2="-95" y2="360" stroke="#7B5CF0" stroke-width="9"/>
+    <!-- kettle tank -->
+    <polygon points="-22,246 22,246 42,266 48,300 42,334 24,352 -24,352 -42,334 -48,300 -42,266" fill="#555B6A"/>
+    <polygon points="8,246 22,246 42,266 48,300 42,334 24,352 12,352 26,300" fill="#3B4152"/>
+    <polygon points="-48,292 48,292 48,308 -48,308" fill="#7B5CF0"/>
+    <polygon points="-18,234 18,234 24,248 -24,248" fill="#6B7180"/>
+    <polygon points="30,262 44,248 52,254 42,274" fill="#6B7180"/>
+    <polygon points="-10,318 10,318 14,326 10,336 -10,336 -14,326" fill="#E9DDC6"/>
+    <line x1="0" y1="328" x2="7" y2="321" stroke="#262B40" stroke-width="3"/>
+    <!-- hood hanging down -->
+    <polygon points="-22,186 22,186 24,212 -24,212" fill="#D3A78F"/>
+    <polygon points="-56,226 -42,198 42,198 56,226 36,248 0,256 -36,248" fill="#3A7464"/>
+    <polygon points="-40,202 40,202 26,218 0,224 -26,218" fill="#7B5CF0"/>
+    <rect x="-5" y="226" width="10" height="10" fill="#262B40"/>
+    <!-- hair and bun -->
+    <polygon points="-54,150 -55,112 -40,90 0,82 40,90 55,112 54,150 44,180 20,196 -20,196 -44,180" fill="#D0A552"/>
+    <polygon points="20,86 40,90 55,112 54,150 44,180 20,196 10,196 36,150" fill="#AD853B"/>
+    <polygon points="-18,73 18,73 36,90 38,114 22,133 -22,133 -38,114 -36,90" fill="#AD853B"/><polygon points="-14,78 14,78 30,92 32,112 18,128 -18,128 -32,112 -30,92" fill="#E0BC72"/>
+    <polygon points="4,78 14,78 30,92 32,112 18,128 4,128 18,104" fill="#D0A552"/>
+    <polyline points="-28,118 0,128 28,118" fill="none" stroke="#7B5CF0" stroke-width="6"/>
+    <polyline points="-22,128 -30,148" fill="none" stroke="#E0BC72" stroke-width="5"/>
+    <path d="M-58 126 L-54 104 L-40 86 M58 138 L54 104 L40 86" fill="none" stroke="#262B40" stroke-width="9"/>
+    <polygon points="-52,116 -62,116 -67,124 -66,146 -52,150" fill="#262B40"/>
+    <polygon points="-61,121 -67,125 -66,142 -61,142" fill="#7B5CF0"/>
+    <polygon points="66,130 54,124 48,130 48,166 54,172 66,166" fill="#262B40"/>
+    <polygon points="67,136 60,134 60,162 67,160" fill="#7B5CF0"/>
+  </g>
+
+  <g font-size="15" font-weight="700" fill="#262B40" text-anchor="middle">
+    <text x="250" y="688">Front</text><text x="600" y="688">Side</text><text x="950" y="688">Back</text>
+  </g>
+
+  <g>
+    <rect x="40" y="724" width="84" height="56" fill="#2B5A4E"/><rect x="164" y="724" width="84" height="56" fill="#5B3A5E"/>
+    <rect x="288" y="724" width="84" height="56" fill="#3B4152"/><rect x="412" y="724" width="84" height="56" fill="#7B5CF0"/>
+    <rect x="536" y="724" width="84" height="56" fill="#54403A"/><rect x="660" y="724" width="84" height="56" fill="#555B6A"/>
+    <rect x="784" y="724" width="84" height="56" fill="#EBC3AB"/><rect x="908" y="724" width="84" height="56" fill="#D0A552"/>
+  </g>
+  <g font-size="14" font-weight="700" fill="#262B40">
+    <text x="40" y="802">Pine (new)</text><text x="164" y="802">Plum (new)</text><text x="288" y="802">Graphite</text><text x="412" y="802">Haze</text>
+    <text x="536" y="802">Leather</text><text x="660" y="802">Gunmetal</text><text x="784" y="802">Skin Pale</text><text x="908" y="802">Hair Blonde</text>
+  </g>
+  <g font-size="13" fill="#555B6A">
+    <text x="40" y="821">Hoodie</text><text x="164" y="821">Trousers</text><text x="288" y="821">Vest</text><text x="412" y="821">Accent</text>
+    <text x="536" y="821">Boots, belt</text><text x="660" y="821">Tank, metal</text>
+  </g>
+</svg>

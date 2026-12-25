@@ -1,0 +1,15 @@
+{
+ "harbor_walls/harbor_walls.glb": "96d6dc9f1e08ea00e4435d33fe5588a12d62b23efaab29cbad394ec0cdb80dcc",
+ "harbor_walls_cream/harbor_walls_cream.glb": "910f3b01b67d9ae4c2a6aac9009c57f7daa6219fc400282ae8959d142b4be74f",
+ "harbor_walls_teal/harbor_walls_teal.glb": "351ae0e1abc532a48a6b512085edd485b85082cf6e92a58fd15ed88ceb3af837",
+ "harbor_ground/harbor_ground.glb": "eaeb785896bd3e13e289f259ab765d3d0b5540909980fcacb2be56b9a0b6ad23",
+ "harbor_ground_cream/harbor_ground_cream.glb": "a0ba68973bf46cb17cd8f6e3e3050f2645f0b40493a533df1fe6c30340629be1",
+ "harbor_basin/harbor_basin.glb": "0590eeab830de6ec1ee639fd65cd3b1da96aa8bbe52aab5bb6b05405b74f0cfd",
+ "harbor_details/harbor_details.glb": "f6d5fc3e4272195aef692e600205b6d3f73debfe96c0fdbaadea0c2cf2458217",
+ "basin_cover/basin_cover.glb": "78e42458c535870252ecc6d5c22e2aa8a07461d611574e3ce33f067ecc8d1123",
+ "basin_details/basin_details.glb": "afd94bc45fde47591fd379d5b3742b89b76eb8806b13a94210259cc80c76d22e",
+ "basin_rest/basin_rest.glb": "8a07b818ce4a0276ee2594a4e9f38364f5e3a33163063d9494d2d597050d97af",
+ "bakery_rest/bakery_rest.glb": "1339df6af11e1142c0e959e2c91133de19b33ca0126321ff46640ed88dd7cb8a",
+ "crate/crate.glb": "d1b8b4f041f29ee8021cb56f1e5eb8f9c9834b2ac3608307a3d21e3e787fd6f8",
+ "fan_windmill/fan_windmill.glb": "552eb568ea1ccb34e7fa3295939fc60e29c5bb7056bdc6f2179628971f799db8"
+}

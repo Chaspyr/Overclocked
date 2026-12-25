@@ -1,0 +1,238 @@
+# Assets on Roblox
+
+Every model uploaded to the Overclocked Team group (`724451824`). Uploads are permanent: they can get a new version, but can't be deleted from here. Check this list before uploading anything, so nothing goes up twice.
+
+## Shared texture
+
+| What | Texture ID |
+|---|---|
+| Color palette with Pine and Plum, used by every model except the baseline guns and the bayonet | `109133199573618` |
+| First palette, no longer used | `116983727904181` |
+
+When the palette gets new colors, the picture gets a new ID. Then every part has to point to the new one. The picture doesn't need its own upload: it comes with a new model, because every exported file contains it. After inserting that model, the ID is in the `ColorMap` of its `SurfaceAppearance`. Compare the new picture with the old one before switching, because colors that are already used must not move.
+
+## Models
+
+| Model | Asset ID | Uploaded file | Uploaded |
+|---|---|---|---|
+| `crate` | `74401037406280` | `Blender/models/crate/crate.glb` | 2026-12-23 |
+| `wall_doorway` | `96300060169383` | `Blender/models/wall_doorway/wall_doorway.glb` | 2026-12-23 |
+| `fan_windmill` | `122077771632443` | `Blender/models/fan_windmill/fan_windmill.glb` | 2026-12-23 |
+| `vector` | `98128068956714` | `Blender/models/vector/vector.glb` | 2026-12-23 |
+| `surge` | `125824572550546` | `Blender/models/surge/surge.fbx` (with skeleton) | 2026-12-23 |
+| `haze` | `111227362483643` | `Blender/models/haze/haze.fbx` (with skeleton) | 2026-12-24 |
+| `knife` | `78690304284914` | `Blender/models/knife/knife.glb` | 2026-12-24 |
+| `bit` | `128905750563698` | `Blender/models/bit/bit.glb` | 2026-12-24 |
+| `kernel` | `139002650762387` | `Blender/models/kernel/kernel.glb` | 2026-12-24 |
+| `burst` | `132149359653249` | `Blender/models/burst/burst.glb` | 2026-12-24 |
+| `cipher` | `121958087289925` | `Blender/models/cipher/cipher.glb` | 2026-12-24 |
+| `longshot` | `87787596463049` | `Blender/models/longshot/longshot.glb` | 2026-12-24 |
+| `pistol` | `119266738366967` | `Blender/models/baseline_guns/pistol/` | 2026-12-24 |
+| `desert_eagle` | `123035139736727` | `Blender/models/baseline_guns/desert_eagle/` | 2026-12-24 |
+| `mp5` | `134236248061378` | `Blender/models/baseline_guns/mp5/` | 2026-12-24 |
+| `shotgun` | `136615522673384` | `Blender/models/baseline_guns/shotgun/` | 2026-12-24 |
+| `ak47` | `92295417750740` | `Blender/models/baseline_guns/ak47/` | 2026-12-24 |
+| `m4_silenced` | `101134490475204` | `Blender/models/baseline_guns/m4_silenced/` | 2026-12-24 |
+| `lmg` | `72674640225541` | `Blender/models/baseline_guns/lmg/` | 2026-12-24 |
+| `sniper` | `126216509104231` | `Blender/models/baseline_guns/sniper/` | 2026-12-24 |
+| `boardwalk_blocks` | `80914150999019` | `Blender/models/boardwalk_blocks/boardwalk_blocks.glb`, with the first cover colors | 2026-12-24 |
+| `boardwalk_blocks_cover` | `112110381812801` | `Blender/models/boardwalk_blocks/boardwalk_blocks_cover.glb`, the 17 pieces of high cover in lighter colors | 2026-12-24 |
+| `smoke_vapor` | `124352653329862` | `Blender/models/smoke_vapor/smoke_vapor.glb` | 2026-12-24 |
+| `bomb_blast` | `138390866345251` | `Blender/models/bomb_blast/bomb_blast.glb`, four separate shapes | 2026-12-24 |
+| `strobe_canister` | `128572432985187` | `Blender/models/strobe_canister/strobe_canister.glb` | 2026-12-24 |
+| `coolant_field` | `109328323222700` | `Blender/models/coolant_field/coolant_field.glb`, three separate shapes | 2026-12-24 |
+| `harbor_walls` | `110035346257099` | `Blender/models/harbor_walls/harbor_walls.glb`, 13 loose pieces | 2026-12-24 |
+| `harbor_ground` | `103480450019124` | `Blender/models/harbor_ground/harbor_ground.glb`, 10 loose pieces | 2026-12-24 |
+| `harbor_details` | `115757701313703` | `Blender/models/harbor_details/harbor_details.glb`, 8 loose pieces | 2026-12-24 |
+| `bakery_oven` | `107598720047239` | `Blender/models/bakery_oven/bakery_oven.glb`, the oven and the chimney | 2026-12-24 |
+| `bakery_shop` | `85657576806320` | `Blender/models/bakery_shop/bakery_shop.glb` | 2026-12-24 |
+| `bakery_cover` | `133863471725514` | `Blender/models/bakery_cover/bakery_cover.glb`, 5 loose pieces | 2026-12-24 |
+| `bayonet` | `113872039306823` | `Blender/models/bayonet/bayonet.glb` | 2026-12-24 |
+| `bakery_rest` | `114855152745050` | `Blender/models/bakery_rest/bakery_rest.glb`, the plain roofs and back walls | 2026-12-24 |
+| `harbor_walls_cream` | `129437635763840` | `Blender/models/harbor_walls_cream/harbor_walls_cream.glb`, 12 loose pieces | 2026-12-24 |
+| `harbor_walls_teal` | `91750145831783` | `Blender/models/harbor_walls_teal/harbor_walls_teal.glb`, 6 loose pieces | 2026-12-24 |
+| `harbor_ground_cream` | `114033336208917` | `Blender/models/harbor_ground_cream/harbor_ground_cream.glb`, 5 loose pieces | 2026-12-24 |
+| `harbor_basin` | `75354513945824` | `Blender/models/harbor_basin/harbor_basin.glb`, 6 loose pieces | 2026-12-24 |
+| `basin_cover` | `119123495593458` | `Blender/models/basin_cover/basin_cover.glb`, 3 loose pieces | 2026-12-24 |
+| `basin_details` | `125770889259547` | `Blender/models/basin_details/basin_details.glb`, 3 loose pieces | 2026-12-24 |
+| `basin_rest` | `88444506690079` | `Blender/models/basin_rest/basin_rest.glb`, the plain roofs and back walls | 2026-12-24 |
+| `harbor_walls_cool` | `132937441533387` | `Blender/models/harbor_walls_cool/harbor_walls_cool.glb`, 6 loose pieces | 2026-12-24 |
+| `harbor_ground_cool` | `139337068364748` | `Blender/models/harbor_ground_cool/harbor_ground_cool.glb`, 5 loose pieces | 2026-12-24 |
+| `cold_hall_machine` | `137650834823674` | `Blender/models/cold_hall_machine/cold_hall_machine.glb`, the ice machine and the cone | 2026-12-24 |
+| `cold_hall_cover` | `110311854308528` | `Blender/models/cold_hall_cover/cold_hall_cover.glb`, 5 loose pieces | 2026-12-24 |
+| `cold_hall_store` | `112476247914268` | `Blender/models/cold_hall_store/cold_hall_store.glb` | 2026-12-24 |
+| `cold_hall_details` | `91337618037715` | `Blender/models/cold_hall_details/cold_hall_details.glb`, 4 loose pieces | 2026-12-24 |
+| `cold_hall_rest` | `75046684322320` | `Blender/models/cold_hall_rest/cold_hall_rest.glb`, the plain roofs and back walls | 2026-12-24 |
+| `harbor_walls_sand` | `83978054984946` | `Blender/models/harbor_walls_sand/harbor_walls_sand.glb`, 8 loose pieces | 2026-12-24 |
+| `harbor_ground_sand` | `113422905337967` | `Blender/models/harbor_ground_sand/harbor_ground_sand.glb`, 4 loose pieces | 2026-12-24 |
+| `quay_lighthouse` | `139055590968166` | `Blender/models/quay_lighthouse/quay_lighthouse.glb` | 2026-12-24 |
+| `quay_cover` | `95630490393476` | `Blender/models/quay_cover/quay_cover.glb`, the fish stall and the crates | 2026-12-24 |
+| `quay_details` | `110029166856546` | `Blender/models/quay_details/quay_details.glb`, 4 loose pieces | 2026-12-24 |
+| `quay_rest` | `85408376318492` | `Blender/models/quay_rest/quay_rest.glb`, the plain roof and back walls | 2026-12-24 |
+| `harbor_walls_nets` | `112904615586077` | `Blender/models/harbor_walls_nets/harbor_walls_nets.glb`, extra roof edges and thin wall pieces, 4 pieces | 2026-12-25 |
+| `harbor_ground_nets` | `74195966842538` | `Blender/models/harbor_ground_nets/harbor_ground_nets.glb`, the floors of Nets and Steps, 7 pieces | 2026-12-25 |
+| `nets_crane` | `94556696645594` | `Blender/models/nets_crane/nets_crane.glb`, the crane on the roof of Nets | 2026-12-25 |
+| `steps_clock` | `125570695666655` | `Blender/models/steps_clock/steps_clock.glb`, the arch with the alarm clock | 2026-12-25 |
+| `nets_cover` | `138934332805527` | `Blender/models/nets_cover/nets_cover.glb`, the cable spools | 2026-12-25 |
+| `nets_details` | `95821756937643` | `Blender/models/nets_details/nets_details.glb`, the network plug mounted like a prize fish | 2026-12-25 |
+| `nets_rest` | `94066661355034` | `Blender/models/nets_rest/nets_rest.glb`, the plain roof and back walls | 2026-12-25 |
+| `harbor_walls_sage` | `78535461824021` | `Blender/models/harbor_walls_sage/harbor_walls_sage.glb`, seven green-gray wall pieces of Laundry and the Alley | 2026-12-25 |
+| `harbor_ground_laundry` | `88359832080213` | `Blender/models/harbor_ground_laundry/harbor_ground_laundry.glb`, nine floor pieces of Laundry and the Alley | 2026-12-25 |
+| `laundry_line` | `104310473631488` | `Blender/models/laundry_line/laundry_line.glb`, the washing line above the street | 2026-12-25 |
+| `alley_doors` | `127234529112828` | `Blender/models/alley_doors/alley_doors.glb`, the stack of washing machine doors on the roof | 2026-12-25 |
+| `laundry_cover` | `113549471797601` | `Blender/models/laundry_cover/laundry_cover.glb`, the washing machines and the laundry cart | 2026-12-25 |
+| `laundry_details` | `75561086258397` | `Blender/models/laundry_details/laundry_details.glb`, the floppy disk hung out to dry | 2026-12-25 |
+| `laundry_rest` | `101763804876801` | `Blender/models/laundry_rest/laundry_rest.glb`, the plain roof and back walls | 2026-12-25 |
+| `harbor_walls_mist` | `82606659774968` | `Blender/models/harbor_walls_mist/harbor_walls_mist.glb`, nine light gray wall pieces of both starts | 2026-12-25 |
+| `harbor_ground_mist` | `114694744122057` | `Blender/models/harbor_ground_mist/harbor_ground_mist.glb`, twelve floor pieces of both starts | 2026-12-25 |
+| `ferry_plug` | `122077386134805` | `Blender/models/ferry_plug/ferry_plug.glb`, the ferry in the shape of a USB plug | 2026-12-25 |
+| `post_parcels` | `93520111102113` | `Blender/models/post_parcels/post_parcels.glb`, the tower of parcels with its antenna | 2026-12-25 |
+| `start_cover` | `79819643203188` | `Blender/models/start_cover/start_cover.glb`, the ticket booth and the sorting kiosk | 2026-12-25 |
+| `start_details` | `123830287502917` | `Blender/models/start_details/start_details.glb`, the departure board and the paper airplane | 2026-12-25 |
+| `ferry_rest` | `135738004042508` | `Blender/models/ferry_rest/ferry_rest.glb`, the plain roof and back walls | 2026-12-25 |
+| `post_rest` | `89490396253675` | `Blender/models/post_rest/post_rest.glb`, the plain roof and back walls | 2026-12-25 |
+| `vapor_canister` | `75933100236576` | `Blender/models/vapor_canister/vapor_canister.glb` | 2026-12-25 |
+| `orb` | `105459641840658` | `Blender/models/orb/orb.glb`, four separate shapes | 2026-12-25 |
+| `bomb` | `112312502425628` | `Blender/models/bomb/bomb.glb`, the bomb and its light | 2026-12-25 |
+
+The uploaded originals of the first five still contain the first palette. Their copies in Overclocked DEV use the new one.
+
+**No longer in the game:** `vector`, `bit`, `kernel`, `burst`, `cipher` and `longshot`, since the baseline guns replaced them on 2026-12-24, and `knife`, which the `bayonet` replaced on the same day. Their files are still in `Blender/models`.
+
+**Not uploaded:** the skins `dragon`, `volcano` and `storm` in `Blender/models/baseline_guns`.
+
+Each baseline gun and the bayonet has its own color picture, which was uploaded with it:
+
+| Weapon | Texture ID |
+|---|---|
+| `pistol` | `85900991311201` |
+| `desert_eagle` | `100397622291361` |
+| `mp5` | `114065753585722` |
+| `shotgun` | `93068933462804` |
+| `ak47` | `129941050134049` |
+| `m4_silenced` | `86740328097349` |
+| `lmg` | `101579738432814` |
+| `sniper` | `81744290305377` |
+| `bayonet` | `98920026381911` |
+
+## Sounds
+
+The 22 ability sounds and the 50 sounds of moving and guns from `Audio/sounds/`, uploaded on 2026-12-24, and the two orb sounds of 2026-12-25. The game uses them through `Shared/Config/SoundConfig`. A changed sound gets a new ID, which has to go in that file and in this list.
+
+| Sound | Asset ID | In `SoundConfig` |
+|---|---|---|
+| `dash` | `89710348055516` | `Dash` |
+| `strobe_throw` | `83064563012147` | `StrobeThrow` |
+| `strobe_bounce_1` | `100563985895980` | `StrobeBounce1` |
+| `strobe_bounce_2` | `120448201366730` | `StrobeBounce2` |
+| `strobe_bounce_3` | `138391461399869` | `StrobeBounce3` |
+| `strobe` | `103853461969343` | `Strobe` |
+| `blinded` | `82397931848956` | `Blinded` |
+| `redline_start` | `134439375032801` | `RedlineStart` |
+| `redline_loop` | `96496123385664` | `RedlineLoop` |
+| `redline_longer` | `73195925972432` | `RedlineLonger` |
+| `redline_end` | `136760652025231` | `RedlineEnd` |
+| `vapor` | `131358911480491` | `Vapor` |
+| `vapor_inside` | `94200042266621` | `VaporInside` |
+| `vapor_end` | `77914739984281` | `VaporEnd` |
+| `coolant_start` | `104683076574247` | `CoolantStart` |
+| `coolant_lies` | `99780453081630` | `CoolantLies` |
+| `coolant_end` | `137439516758520` | `CoolantEnd` |
+| `blackout` | `88357538829153` | `Blackout` |
+| `blackout_hum` | `92400552524586` | `BlackoutHum` |
+| `blackout_end` | `89008819172147` | `BlackoutEnd` |
+| `overclock_ready` | `124856262841457` | `OverclockReady` |
+| `cant_use` | `109807372264040` | `CantUse` |
+| `orb_capture` | `113288224289326` | `OrbCapture` |
+| `orb_taken` | `95393335296553` | `OrbTaken` |
+| `step_1` | `128490403754884` | `Step1` |
+| `step_2` | `139347158058920` | `Step2` |
+| `step_3` | `138005364647100` | `Step3` |
+| `step_4` | `83026981234003` | `Step4` |
+| `step_5` | `117821353168992` | `Step5` |
+| `step_6` | `71522560483750` | `Step6` |
+| `landing_1` | `110900662192195` | `Landing1` |
+| `landing_2` | `110220723404300` | `Landing2` |
+| `shot_sniper` | `137968916921237` | `ShotSniper` |
+| `shot_shotgun` | `75009525945007` | `ShotShotgun` |
+| `shot_desert_eagle` | `94848968452041` | `ShotDesertEagle` |
+| `shot_lmg_1` | `117202951887710` | `ShotLMG1` |
+| `shot_lmg_2` | `107076368958637` | `ShotLMG2` |
+| `shot_lmg_3` | `104672986199977` | `ShotLMG3` |
+| `shot_ak47_1` | `86766849049861` | `ShotAK471` |
+| `shot_ak47_2` | `136141408021980` | `ShotAK472` |
+| `shot_ak47_3` | `114693187949821` | `ShotAK473` |
+| `shot_pistol_1` | `79384553172007` | `ShotPistol1` |
+| `shot_pistol_2` | `109674533746449` | `ShotPistol2` |
+| `shot_pistol_3` | `89096484694499` | `ShotPistol3` |
+| `shot_mp5_1` | `114799419434482` | `ShotMP51` |
+| `shot_mp5_2` | `129960802938521` | `ShotMP52` |
+| `shot_mp5_3` | `78816923554877` | `ShotMP53` |
+| `shot_m4_1` | `102076555446426` | `ShotM41` |
+| `shot_m4_2` | `121164906581285` | `ShotM42` |
+| `shot_m4_3` | `138958109921603` | `ShotM43` |
+| `pistol_magazine_out` | `74474786010426` | `PistolMagazineOut` |
+| `pistol_magazine_in` | `118030804894763` | `PistolMagazineIn` |
+| `pistol_slide` | `97120390554778` | `PistolSlide` |
+| `rifle_magazine_out` | `112990458279056` | `RifleMagazineOut` |
+| `rifle_magazine_in` | `124774738929015` | `RifleMagazineIn` |
+| `rifle_bolt` | `89372542733231` | `RifleBolt` |
+| `shotgun_shell` | `110040044916459` | `ShotgunShell` |
+| `shotgun_pump` | `109111661767201` | `ShotgunPump` |
+| `sniper_bolt` | `115541563279064` | `SniperBolt` |
+| `draw_pistol` | `89492652902839` | `DrawPistol` |
+| `draw_rifle` | `93258386865232` | `DrawRifle` |
+| `draw_knife` | `133092412644827` | `DrawKnife` |
+| `empty_click` | `128652455548114` | `EmptyClick` |
+| `knife_cut_1` | `121480786842363` | `KnifeCut1` |
+| `knife_cut_2` | `138422863433831` | `KnifeCut2` |
+| `knife_hit` | `73247070646574` | `KnifeHit` |
+| `hit` | `115847988955989` | `Hit` |
+| `hit_head` | `101024867863286` | `HitHead` |
+| `eliminated` | `90759788938824` | `Eliminated` |
+| `being_hit` | `103510678118185` | `BeingHit` |
+| `near_miss_1` | `83382474914351` | `NearMiss1` |
+| `near_miss_2` | `99316349562434` | `NearMiss2` |
+| `wall_hit_1` | `109359128198848` | `WallHit1` |
+| `wall_hit_2` | `133712494177057` | `WallHit2` |
+
+## What to do after inserting a model
+
+Inserting the asset again gives the uploaded original, without the changes below. These adjusted copies are in Overclocked DEV:
+
+| Where | What |
+|---|---|
+| `ServerStorage.AgentModels`: `Surge`, `Haze` | The bodies players get in the game |
+| `ReplicatedStorage.WeaponModels`: the bayonet and the eight guns | The weapons shown in hands and on the ground. The guns are made by `Code/Tools/build_guns.luau` |
+| `ServerStorage`: `pistol`, `desert_eagle`, `mp5`, `shotgun`, `ak47`, `m4_silenced`, `lmg`, `sniper` | The guns as uploaded, for building them again |
+| `ReplicatedStorage.EffectModels`: `Vapor`, `Burst`, `Puff`, `Spark`, `Ring` | The shapes of Haze's smoke and the bomb blast |
+| `ReplicatedStorage.EffectModels`: `IcePlateA`, `IcePlateB`, `IceEdge`, `Strobe` | The pieces of Coolant, and the Strobe canister |
+| `ReplicatedStorage.EffectModels.Orb` | The orb: `Core`, `Glow`, `Cage` and `Base` |
+| `ReplicatedStorage.EffectModels.Bomb` | The bomb: `Body` and `Glow` |
+| `ReplicatedStorage.AbilityModels`: `Strobe`, `Vapor`, `Coolant`, `Blackout` | What players hold while an ability is in hand. Coolant is only an invisible part, and Blackout is made of parts in Studio |
+| `ServerStorage.smoke_vapor`, `bomb_blast`, `strobe_canister`, `coolant_field`, `vapor_canister`, `orb`, `bomb` | Those shapes as uploaded |
+| `ServerStorage.MapPieces` | The seven models of the Bakery, the seven of the Basin, the seven of the Cold Hall, the six of the Quay, the seven of Nets and Steps, the seven of Laundry and the Alley and the eight of both starts as uploaded. The map builder copies the pieces from here |
+| `ServerStorage.StyleTest` | The first five models. The map uses copies of the windmill and the crate |
+| `Workspace.Map` | Boardwalk, made by `Code/Tools/build_map.luau` |
+| `ServerStorage.boardwalk_blocks` | The map as uploaded, for building it again |
+| `ServerStorage.boardwalk_blocks_cover` | The lighter cover as uploaded. The builder uses these pieces instead of the ones in the whole map |
+
+What we learned from the first five:
+
+- **Scale:** 1 meter in Blender arrives as 1 stud, for both GLB and FBX. No scaling needed.
+- **Direction:** the front of a model is the front in Roblox (`-Z`). No turning needed. A model does arrive with a random rotation, so place it with `PivotTo`.
+- **Anchoring:** parts arrive unanchored.
+- **Moving parts:** turning points don't survive the import. Set `PivotOffset` again, using these positions from the model's own origin:
+
+  | Part | Turning point | Movement |
+  |---|---|---|
+  | `fan_windmill_rotor` | `0, 22, -4.6` | Turns around Z |
+
+  The movements of all weapon parts are in `Shared/Config/WeaponModels`.
+
+- **Collision:** collision is off on the visible crate, wall and windmill. Invisible boxes in a `Collision` folder do that job. The fan blades and all weapons have no collision.
+- **Agents:** an FBX arrives as a complete R15 character, with a `Humanoid`, a `HumanoidRootPart` and 15 joints. It has no `Animator` yet. Roblox's standard animations work on it.
+- **Agent for the game:** remove the `InitialPoses` folder, the `PackageLink` and all value objects, and add an `Animator`. Keep the original `HipHeight`. Turn `BreakJointsOnDeath` off. Add a `LeftGripAttachment` and `RightGripAttachment` to the hands, at the hold points in the model's `report.md`.
+- **Weapon for the game:** one model with an anchored part `Body` and the moving parts, without collision. The names of the moving parts must match `Moves` in `Shared/Config/WeaponModels`. `Body` is the primary part, with its pivot at the grip. For the baseline guns, `Code/Tools/build_guns.luau` does all of this. It leaves out the Pistol's silencer.
+- **Effect for the game:** one mesh directly in `EffectModels`, anchored, without collision, touch, queries, shadow or texture, in `SmoothPlastic` and with `RenderFidelity` on `Precise`. The code sets the colors. `Vapor` has the pivot `0.0008, -0.0121, 0.0334`, because its center is not exactly the center of the mesh. `Strobe` is a model of two meshes: `Body`, the primary part, keeps the palette texture, and `Glow` is `Neon` in Cream Light. `Orb` is a model of four meshes. All keep the palette texture except `Glow`, because a texture would hide its green color. `OrbView` sets that color. `Bomb` is a model of two meshes with its pivot at the bottom center and no primary part. `Glow` is not in the middle of `Body`, so keep their positions from the file, and has no texture either. `BombView` colors it.
+- **Agent texture:** an FBX arrives with a `SurfaceAppearance` on every part. Remove those and set `TextureID` to the palette. Otherwise Studio uploads an extra texture pack for each part, and it reached Roblox's upload limit while doing that.
