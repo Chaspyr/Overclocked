@@ -1,4 +1,4 @@
-"""Writes Blender/tools/palette.png from the color table in oc/palette.py."""
+"""Writes Blender/tools/palette.png and agent_palette.png from the color tables in oc/palette.py."""
 import sys
 from pathlib import Path
 
@@ -7,4 +7,5 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from oc import palette
 
 palette.write_palette()
-print("Wrote", palette.FILE)
+palette.write_agent_palette()
+print("Wrote", palette.FILE, "and", palette.AGENT_FILE)

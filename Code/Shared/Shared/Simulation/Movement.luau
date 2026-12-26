@@ -1,5 +1,5 @@
 --!strict
--- Run, silent walk, crouch, jump and dash. Runs inside the simulation.
+-- Run, silent walk, crouch, jump, dash and being pushed by a Kick. Runs inside the simulation.
 -- Attributes on the root: Crouching, AimPitch (vertical aim in degrees, for teammates who spectate)
 
 local Abilities = require(script.Parent.Abilities)
@@ -38,6 +38,21 @@ local function dash(humanoid: Humanoid, root: BasePart, runSpeed: number, now: n
 	end
 end
 
+-- The blast of a Kick decides where the player goes, until it ends.
+local function push(humanoid: Humanoid, root: BasePart, now: number)
+	local endsAt = humanoid:GetAttribute("PushEndsAt") or 0
+	if endsAt == 0 then
+		return
+	end
+	local falling = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+	if now < endsAt then
+		root.AssemblyLinearVelocity = humanoid:GetAttribute("PushVelocity") + falling
+	else
+		root.AssemblyLinearVelocity = falling
+		humanoid:SetAttribute("PushEndsAt", 0)
+	end
+end
+
 function Movement.SimulatePlayer(player: Player, humanoid: Humanoid, root: BasePart, context: Instance, _dt: number)
 	-- Roblox treats other characters as ladders, which let teammates climb over walls and barriers. This setting
 	-- isn't replicated, so the client and the server both turn it off.
@@ -46,7 +61,7 @@ function Movement.SimulatePlayer(player: Player, humanoid: Humanoid, root: BaseP
 	end
 	local crouching = isHeld(context, "CrouchAction")
 	local now = time()
-	local frozen = HoldUse.IsBusy(root)
+	local frozen = HoldUse.IsBusy(root) or Abilities.IsHeld(humanoid, now)
 	local runSpeed = Loadout.Held(root).RunSpeed
 
 	local speed = runSpeed
@@ -59,9 +74,10 @@ function Movement.SimulatePlayer(player: Player, humanoid: Humanoid, root: BaseP
 	elseif Abilities.IsRedlining(humanoid, now) then
 		speed *= AbilityConfig.Redline.SpeedFactor
 	end
-	humanoid.WalkSpeed = speed * Zones.SpeedFactor(root.Position, now)
+	humanoid.WalkSpeed = speed * math.min(Zones.SpeedFactor(root.Position, now), Abilities.SpeedFactor(humanoid, now))
 	humanoid.JumpHeight = if frozen then 0 else MovementConfig.JumpHeight
 	dash(humanoid, root, runSpeed, now)
+	push(humanoid, root, now)
 
 	root:SetAttribute("Crouching", crouching)
 	local look = player:GetCameraState().CFrame.LookVector

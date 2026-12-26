@@ -196,6 +196,12 @@ class Studio:
         self.cam.data.angle = math.radians(fov)
         return self._render(w, h, (191, 224, 242))
 
+    def only(self, state):
+        """Show one step of a model with states."""
+        shown = self.model.together(self.visible)[state]
+        for o in self.visible:
+            o.hide_render = o not in shown
+
     def show_dummy(self, at=None, pole=None):
         self.dummy.hide_render = at is None
         self.pole.hide_render = pole is None
@@ -263,6 +269,8 @@ class Studio:
             only = self.model.kit.find(self.visible, c.piece) if self.model.kit and c.piece is not None else None
             for o in self.visible:
                 o.hide_render = only is not None and o is not only
+            if self.model.states:       # piece is then the step to look at
+                self.only(c.piece or self.model.states[0])
             at += only.location if only else Vector()
             view = Vector(direction(c.view) if isinstance(c.view, str) else c.view).normalized()
             across = view.orthogonal().normalized()
@@ -356,6 +364,39 @@ class Studio:
                                 self.fit(view, 620, 620, points, ortho=False, fov=25)))
         return out, 4
 
+    def _bring(self, path, without=()):
+        """The meshes of another export with their own colors, as (object, place). path: seen from Blender/models."""
+        before, path, group = set(bpy.data.objects), Path(__file__).resolve().parents[2] / "models" / path, []
+        (bpy.ops.import_scene.fbx if path.suffix == ".fbx" else bpy.ops.import_scene.gltf)(filepath=str(path))
+        bpy.context.view_layer.update()
+        for o in set(bpy.data.objects) - before:
+            if o.type != "MESH" or o.name.split(".")[0].endswith(tuple(without) or ("\0",)):
+                o.hide_render = True
+                continue
+            rest = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_basis = rest
+            picture = next(n.image for n in o.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
+            mat = palette_material(f"oc_beside_{path.stem}")
+            next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE").image = picture
+            o.data.materials.clear()
+            o.data.materials.append(mat)
+            group.append((o, rest))
+        return group
+
+    def with_gun(self):
+        """This agent with a gun of the game in both hands, placed as the game does it, and what the player sees."""
+        old, name = set(bpy.data.objects), self.model.holds
+        gun = hold.GUNS[name]
+        tool = self._bring(gun["file"])
+        for o, rest in tool:
+            o.matrix_basis = Matrix.Translation(-Vector(gun["grip"])) @ rest
+        out = hold.pictures(self, [o for o, _ in tool], None, self.model.name, name, gun["left"], 760, 640,
+                            views=(*hold.VIEWS, ("from the right", (-1, -0.5, 0.2))), right=gun["right"], own=(self.model.rig, self.visible))
+        for o in set(bpy.data.objects) - old:
+            bpy.data.objects.remove(o)
+        return out, 4
+
     def held(self):
         """An agent with the weapon in their hands, and what the player sees."""
         models = Path(self.folder).parent
@@ -368,25 +409,7 @@ class Studio:
         """This weapon next to others, at the same scale and in the same light."""
         old, groups = set(bpy.data.objects), [[(o, o.matrix_basis.copy()) for o in self.visible]]
         for path, without in self.model.weapon.beside:
-            before = set(bpy.data.objects)
-            path = Path(__file__).resolve().parents[2] / "models" / path
-            (bpy.ops.import_scene.fbx if path.suffix == ".fbx" else bpy.ops.import_scene.gltf)(filepath=str(path))
-            bpy.context.view_layer.update()
-            group = []
-            for o in set(bpy.data.objects) - before:
-                if o.type != "MESH" or o.name.split(".")[0].endswith(tuple(without) or ("\0",)):
-                    o.hide_render = True
-                    continue
-                rest = o.matrix_world.copy()
-                o.parent = None
-                o.matrix_basis = rest
-                picture = next(n.image for n in o.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
-                mat = palette_material(f"oc_beside_{path.stem}")
-                next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE").image = picture
-                o.data.materials.clear()
-                o.data.materials.append(mat)
-                group.append((o, rest))
-            groups.append(group)
+            groups.append(self._bring(path, without))
 
         def box(group):
             a = np.array([rest @ v.co for o, rest in group for v in o.data.vertices])
@@ -448,8 +471,28 @@ class Studio:
         self.folder = folder
         for o in self.collision:
             o.hide_render = True
-        kit = self.model.kit
-        todo = [("views", self.views), ("outline", self.outline), ("scale", self.scale)] if not kit or kit.together or len(kit.items) == 1 else []
+        kit, states = self.model.kit, self.model.states
+
+        def step(state, make):
+            self.only(state)
+            panels = make()
+            for o in self.visible:
+                o.hide_render = False
+            return panels
+        def scale():
+            """On the floor of the game, when a part of the model is under it."""
+            old, place = self.floor_z, self.floor.location.copy()
+            if hasattr(self.model.game, "below"):
+                self.floor_z, self.floor.location.z = 0.0, -0.012
+            out = self.scale()
+            self.floor_z, self.floor.location = old, place
+            return out
+        if states:
+            todo = [(f"{name}_{state}", lambda state=state, make=make: step(state, make))
+                    for state in states for name, make in (("views", self.views), ("outline", self.outline))]
+            todo.append(("scale", lambda: step(states[0], scale)))
+        else:
+            todo = [("views", self.views), ("outline", self.outline), ("scale", scale)] if not kit or kit.together or len(kit.items) == 1 else []
         if kit and len(kit.items) > 1:
             todo.append(("pieces", lambda: kit.pieces(self)))
         if kit and kit.show:
@@ -460,6 +503,8 @@ class Studio:
             todo += [("face", self.face), ("bent", self.bent)]
             if self.model.head_turn:
                 todo.append(("head", self.turning))
+            if self.model.holds:
+                todo.append(("held", self.with_gun))
         if self.walls:
             todo.append(("walls", self.against_walls))
         if self.model.moves:
@@ -470,7 +515,9 @@ class Studio:
             todo.append(("beside", self.beside))
         if self.model.cloud:
             todo.append(("game", lambda: self.model.cloud.pictures(self)))
-        if self.model.game:
+        if self.model.game and hasattr(self.model.game, "sheets"):
+            todo += self.model.game.sheets(self)
+        elif self.model.game:
             todo.append(("game", lambda: self.model.game.pictures(self)))
         if self.collision:
             todo.append(("collision", self.collisions))

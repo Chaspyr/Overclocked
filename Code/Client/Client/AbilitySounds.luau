@@ -1,7 +1,9 @@
 --!strict
 -- Decides when the sounds of abilities play. Only reads the simulation, so it changes nothing for anyone.
--- Our own Dash and Redline sound at once. Those of others sound at the moment we see them, see ViewLag.
--- StrobeView plays the sounds of a thrown Strobe, because it already follows the canister.
+-- What we do ourselves sounds at once: a Dash, Redline, Refresh and going back to a tape. That of others sounds at the
+-- moment we see it, see ViewLag. ThrownView plays the sounds of thrown abilities, WallView that of a breaking Barrier,
+-- LoopView those of the tape, ByteView those of mice and speakers, BranchView those of plants and cables, and Marks those of
+-- being caught.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,8 +11,11 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AbilityAim = require(Shared:WaitForChild("Combat"):WaitForChild("AbilityAim"))
 local Abilities = require(Shared:WaitForChild("Simulation"):WaitForChild("Abilities"))
 local AbilityConfig = require(Shared:WaitForChild("Config"):WaitForChild("AbilityConfig"))
+local Loadout = require(Shared:WaitForChild("Combat"):WaitForChild("Loadout"))
+local MatchState = require(Shared:WaitForChild("Match"):WaitForChild("MatchState"))
 local Zones = require(Shared:WaitForChild("Combat"):WaitForChild("Zones"))
 local Sounds = require(script.Parent:WaitForChild("Sounds"))
 local Spectator = require(script.Parent:WaitForChild("Spectator"))
@@ -25,6 +30,8 @@ local HUM_AFTER = 1.1
 local FADE = 0.2
 -- A zone that disappears this long before its end was removed by a new round, so it makes no sound.
 local END_MARGIN = 0.15
+-- A Safe Mode ends for several players at about the same time. That is one sound, from the closest of them.
+local SAME_SAFE_MODE = 0.5
 local BLINDED_LENGTH = AbilityConfig.Strobe.FullTime
 -- A shorter blink of the attribute comes from the client and server disagreeing for a moment.
 local READY_AFTER = 0.2
@@ -41,6 +48,12 @@ type Watched = {
 	RedlineEndsAt: number,
 	HumAt: number,
 	Hum: Sounds.Playing?,
+	Refreshing: boolean,
+	RefreshEndsAt: number,
+	RefreshedAt: number,
+	ReturnStartedAt: number,
+	Return: Sounds.Playing?,
+	Protected: boolean, -- by a Safe Mode
 }
 type Zone = { Part: BasePart, Kind: string, StartsAt: number, EndsAt: number, Lies: boolean, Loop: Sounds.Playing? }
 
@@ -48,6 +61,7 @@ local AbilitySounds = {}
 
 local watched: { [Humanoid]: Watched } = {}
 local zones: { [Instance]: Zone } = {}
+local safeModeEndedAt = -math.huge
 
 local function rootOf(player: Player): BasePart?
 	return player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -112,7 +126,60 @@ local function updateRedline(state: Humanoid, seen: Watched, where: Sounds.Where
 	end
 end
 
+local function updateRefresh(state: Humanoid, seen: Watched, where: Sounds.Where?, now: number)
+	local endsAt = state:GetAttribute("RefreshEndsAt") or 0
+	local alive = isAlive(seen.Root)
+	if endsAt > seen.RefreshEndsAt + SAME then
+		if now >= endsAt - AbilityConfig.Refresh.Time and now < endsAt and alive then
+			seen.Refreshing = true
+			seen.RefreshEndsAt = endsAt
+			Sounds.Play("Refresh", where)
+		end
+	elseif endsAt < seen.RefreshEndsAt - SAME then
+		-- The server decided it never started.
+		seen.Refreshing = false
+	elseif seen.Refreshing and (now >= endsAt or not alive) then
+		seen.Refreshing = false
+		Sounds.Play("RefreshEnd", if where and not alive then seen.Root.Position else where)
+	end
+	-- The server sets this for every elimination that refreshes him.
+	local refreshedAt = state:GetAttribute("RefreshedAt") or 0
+	if refreshedAt > seen.RefreshedAt and now >= refreshedAt then
+		seen.RefreshedAt = refreshedAt
+		if now < refreshedAt + TOO_LATE then
+			Sounds.Play("RefreshHeal", where)
+		end
+	end
+end
+
+-- It comes from the tape, so whoever waits there hears that Loop is on his way. He lands during the sound.
+local function updateReturn(state: Humanoid, seen: Watched, isOwn: boolean, now: number)
+	local returnAt = state:GetAttribute("UndoReturnAt") or 0
+	if returnAt == 0 then
+		-- He started to plant or defuse, or his tape broke.
+		Sounds.Stop(seen.Return, FADE)
+		seen.Return = nil
+		return
+	end
+	local startsAt = returnAt - AbilityConfig.Undo.ReturnDelay
+	if startsAt > seen.ReturnStartedAt + SAME and now >= startsAt then
+		seen.ReturnStartedAt = startsAt
+		if now < startsAt + TOO_LATE then
+			seen.Return = Sounds.Play("UndoReturn", if isOwn then nil else state:GetAttribute("UndoAt"))
+		end
+	end
+end
+
+-- Whether the extra protection of this player ends now, because its time is over or because it is shot away.
+local function losesProtection(state: Humanoid, seen: Watched, now: number): boolean
+	local before = seen.Protected
+	seen.Protected = isAlive(seen.Root) and Abilities.ExtraShield(state, now) > 0
+	return before and not seen.Protected
+end
+
 local function updatePlayers()
+	local ears = Workspace.CurrentCamera.CFrame.Position
+	local closest, endedAt: Vector3? = math.huge, nil
 	for _, player in Players:GetPlayers() do
 		local root = rootOf(player)
 		local state = if root then Abilities.State(root) else nil
@@ -133,6 +200,12 @@ local function updatePlayers()
 				RedlineEndsAt = endsAt,
 				HumAt = now,
 				Hum = nil,
+				Refreshing = false,
+				RefreshEndsAt = state:GetAttribute("RefreshEndsAt") or 0,
+				RefreshedAt = state:GetAttribute("RefreshedAt") or 0,
+				ReturnStartedAt = -math.huge,
+				Return = nil,
+				Protected = false,
 			}
 			watched[state] = seen
 		end
@@ -144,6 +217,19 @@ local function updatePlayers()
 			end
 		updateDash(state, seen, where, now)
 		updateRedline(state, seen, where, now)
+		updateRefresh(state, seen, where, now)
+		updateReturn(state, seen, isOwn, now)
+		if losesProtection(state, seen, now) then
+			local away = if isOwn then 0 else (root.Position - ears).Magnitude
+			if away < closest then
+				closest, endedAt = away, root.Position
+			end
+		end
+	end
+	-- Our own is the closest, and has no place.
+	if endedAt and time() > safeModeEndedAt + SAME_SAFE_MODE and not MatchState.IsClearing(time()) then
+		safeModeEndedAt = time()
+		Sounds.Play("SafeModeEnd", if closest == 0 then nil else endedAt)
 	end
 	for state, seen in watched do
 		if not state:IsDescendantOf(Workspace) then
@@ -175,11 +261,13 @@ local function zoneAdded(part: Instance)
 	}
 	zones[part] = zone
 	local late = time() - zone.StartsAt
-	if kind == "Coolant" then
-		-- Its largest crack belongs at the moment the slowing starts, so leave out what we are late.
-		local age = late + AbilityConfig.Coolant.Delay
+	if kind == "Coolant" or kind == "Mute" then
+		-- The largest crack belongs at the moment the slowing starts, and the end of the chord at the moment the felt
+		-- starts to silence. So leave out what we are late.
+		local age = late + AbilityConfig[kind].Delay
 		if age < TOO_LATE then
-			Sounds.Play("CoolantStart", part.Position + ABOVE_GROUND, { Skip = math.max(age, 0) })
+			local id = if kind == "Coolant" then "CoolantStart" else kind
+			Sounds.Play(id, part.Position + ABOVE_GROUND, { Skip = math.max(age, 0) })
 		end
 	elseif kind == "Vapor" then
 		if late < TOO_LATE then
@@ -194,6 +282,31 @@ local function zoneAdded(part: Instance)
 		zone.Loop = Sounds.Play("BlackoutHum", function()
 			return closestPoint(part)
 		end, { Loop = true })
+	elseif kind == "PacketLoss" then
+		if late < TOO_LATE then
+			-- It moves along with the front of the wave.
+			Sounds.Play(kind, function()
+				local front = (time() - zone.StartsAt) * AbilityConfig.PacketLoss.Speed
+				return if part.Parent then part.CFrame * Vector3.new(0, 2, part.Size.Z / 2 - front) else nil
+			end)
+		end
+	elseif kind == "Barrier" then
+		-- It starts to stop things once it has unfolded, but the sound belongs to the unfolding.
+		if late + AbilityConfig.Barrier.UnfoldTime < TOO_LATE then
+			Sounds.Play(kind, part.Position)
+		end
+	elseif kind == "Firewall" or kind == "Tripwire" or kind == "PopUp" then
+		if late < TOO_LATE then
+			Sounds.Play(kind, part.Position)
+		end
+	elseif kind == "Kick" or kind == "Incognito" then
+		if late < TOO_LATE then
+			Sounds.Play(kind, part.Position + ABOVE_GROUND)
+		end
+	elseif kind == "Multitask" or kind == "SafeMode" then
+		if late < TOO_LATE then
+			Sounds.Play(kind, part.Position)
+		end
 	end
 end
 
@@ -204,14 +317,16 @@ local function updateZone(zone: Zone, now: number)
 		zone.Lies = true
 		zone.Loop = Sounds.Play("CoolantLies", part.Position + ABOVE_GROUND, { Skip = now - zone.StartsAt })
 	end
-	-- FieldView also hides the ice at its end, without waiting for the server to remove the part.
+	-- FieldView also hides the ice and the felt at their end, without waiting for the server to remove the part.
 	local removed = part.Parent == nil
-	if not removed and not (kind == "Coolant" and now >= zone.EndsAt) then
+	if not removed and not ((kind == "Coolant" or kind == "Mute") and now >= zone.EndsAt) then
 		return
 	end
 	zones[part] = nil
 	Sounds.Stop(zone.Loop, FADE)
-	if now < zone.EndsAt - END_MARGIN then
+	-- Someone can close a sign before its end. A new round starts with buying, and removes it without a sound.
+	local closed = kind == "PopUp" and not MatchState.IsClearing(time())
+	if now < zone.EndsAt - END_MARGIN and not closed then
 		return
 	end
 	if kind == "Coolant" then
@@ -220,6 +335,12 @@ local function updateZone(zone: Zone, now: number)
 		Sounds.Play("VaporEnd", part.Position)
 	elseif kind == "Blackout" then
 		Sounds.Play("BlackoutEnd", closestPoint(part))
+	elseif kind == "Firewall" then
+		Sounds.Play("FirewallEnd", part.Position)
+	elseif kind == "PopUp" then
+		Sounds.Play("PopUpClosed", part.Position)
+	elseif kind == "Mute" or kind == "Incognito" then
+		Sounds.Play(kind .. "End", part.Position + ABOVE_GROUND)
 	end
 end
 
@@ -293,8 +414,21 @@ local function pressed()
 	end)
 end
 
+-- Trying to place the ability in hand where that is not possible.
+local function confirmed()
+	local root = rootOf(Players.LocalPlayer)
+	local ability = if root and isAlive(root) then Loadout.Ability(root) else nil
+	if root and ability and ability.Aim == "Place" then
+		if AbilityAim.Place(ability.Id, AbilityAim.Eye(root), Workspace.CurrentCamera.CFrame.LookVector) == nil then
+			Sounds.Play("CantUse")
+		end
+	end
+end
+
 function AbilitySounds.Start()
 	local context = Players.LocalPlayer:WaitForChild("GameplayContext")
+	local fire = context:WaitForChild("FireAction") :: InputAction
+	fire.Pressed:Connect(confirmed)
 	for _, spec in Abilities.Actions do
 		local action = context:WaitForChild(spec.Name) :: InputAction
 		action.Pressed:Connect(pressed)

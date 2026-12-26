@@ -65,6 +65,11 @@ function HoldUse.SimulatePlayer(player: Player, humanoid: Humanoid, root: BasePa
 	local held = action ~= nil and action:GetState() == true and (root:GetAttribute("Health") or 0) > 0
 	local kind = root:GetAttribute("UseKind") or ""
 	local locked = held and root:GetAttribute("UseLocked") == true
+	-- The blast of a Kick ends it, see Movement. The key must be released before it can start again.
+	if held and now < (humanoid:GetAttribute("PushEndsAt") or 0) then
+		locked = true
+		kind = ""
+	end
 
 	if not held then
 		kind = ""

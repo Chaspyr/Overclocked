@@ -1,7 +1,7 @@
 --!strict
--- Draws slowing fields as loose ice plates with a white border. The server only makes an invisible part per field.
--- Every piece lies on the ground below it, so ice shows wherever a player is slowed, also on lower floors.
--- The plates spread out until the slowing starts, and the border closes at that moment.
+-- Draws fields on the ground as loose plates with a border: Coolant in ice, and Mute in felt.
+-- The server only makes an invisible part per field. Every piece lies on the ground below it, also on lower floors.
+-- The plates spread out until the field starts to work, and the border closes at that moment.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -12,19 +12,29 @@ local AbilityConfig = require(Shared:WaitForChild("Config"):WaitForChild("Abilit
 local Ground = require(Shared:WaitForChild("Combat"):WaitForChild("Ground"))
 local Zones = require(Shared:WaitForChild("Combat"):WaitForChild("Zones"))
 
-local RADIUS = AbilityConfig.Coolant.Radius
-local DELAY = AbilityConfig.Coolant.Delay
+export type Kind = "Coolant" | "Mute"
 
-local PLATE_COLORS = { Color3.fromHex("35C4FF"), Color3.fromHex("45CBFF"), Color3.fromHex("2DB7F0") }
+-- The pieces in EffectModels. Without colors, they keep the texture of their model.
+type Look = { Plates: { string }, Edge: string, Colors: { Color3 }? }
+local LOOKS: { [Kind]: Look } = {
+	Coolant = {
+		Plates = { "IcePlateA", "IcePlateB" },
+		Edge = "IceEdge",
+		Colors = { Color3.fromHex("35C4FF"), Color3.fromHex("45CBFF"), Color3.fromHex("2DB7F0") },
+	},
+	Mute = { Plates = { "FeltPlateA", "FeltPlateB" }, Edge = "FeltEdge" },
+}
+
 local GRID = 2.5 -- between the centers of two plates
 local PLATE_INNER = 1.2 -- from the center of a plate to its flat sides
 local PLATE_OUTER = PLATE_INNER / math.cos(math.pi / 6) -- to its corners
-local PLATE_LIMIT = RADIUS - 0.6 -- plates stay inside the border
+local PLATE_ROOM = 0.6 -- between the plates and the outside of the border
 local SMALLEST_PLATE = 0.3 -- of the full size
 
-local EDGE_PIECES = 24
--- From the middle of the field to the middle of a border piece. The outside of the border is then exactly at RADIUS.
-local EDGE_DISTANCE = RADIUS - 0.2992
+-- The pieces of the border are made for a field of this size, and scale with others.
+local EDGE_PIECES, EDGE_RADIUS = 24, 12
+-- From the outside of the border to the middle of a piece.
+local EDGE_INWARD = 0.2992
 
 -- The simulation measures from a player's root, which is this high above their feet.
 local ROOT_HEIGHT = 3
@@ -38,7 +48,7 @@ local SMALLEST = 0.05
 
 type Place = { Offset: Vector3, Scale: number }
 -- One plate or border piece. Offset is from the middle of the field, and Facing is relative to the ground.
-export type Tile = { Shape: string, Offset: Vector3, Facing: CFrame, Scale: number }
+export type Tile = { Shape: string, IsEdge: boolean, Offset: Vector3, Facing: CFrame, Scale: number }
 type Piece = { Part: BasePart, Size: Vector3, AppearsAt: number }
 type Field = { Zone: BasePart, Folder: Folder, Pieces: { Piece }, EndsAt: number, Settled: boolean }
 
@@ -46,11 +56,11 @@ local FieldView = {}
 
 local models = ReplicatedStorage:WaitForChild("EffectModels")
 local random = Random.new()
-local places: { Place } = {}
+local places: { [Kind]: { Place } } = {}
 local fields: { [Instance]: Field } = {}
 
 -- The largest plate that fits both in its own cell of the grid and inside the border, moved towards the middle if needed.
-local function fitPlate(center: Vector3): Place?
+local function fitPlate(center: Vector3, limit: number): Place?
 	local distance = center.Magnitude
 	local inward = if distance > 0 then -center / distance else Vector3.zero
 	local best: Place? = nil
@@ -71,7 +81,7 @@ local function fitPlate(center: Vector3): Place?
 				local point = offset + Vector3.new(math.cos(angle), 0, math.sin(angle)) * PLATE_OUTER * scale
 				furthest = math.max(furthest, point.Magnitude)
 			end
-			if furthest <= PLATE_LIMIT then
+			if furthest <= limit then
 				break
 			end
 			scale -= 0.02
@@ -83,36 +93,43 @@ local function fitPlate(center: Vector3): Place?
 	return best
 end
 
-local function planPlates()
+local function planPlates(radius: number): { Place }
+	local plan: { Place } = {}
 	local columnWidth = GRID * math.cos(math.pi / 6)
-	local columns = math.ceil(RADIUS / columnWidth)
-	local rows = math.ceil(RADIUS / GRID) + 1
+	local columns = math.ceil(radius / columnWidth)
+	local rows = math.ceil(radius / GRID) + 1
 	for column = -columns, columns do
 		for row = -rows, rows do
 			local shift = if column % 2 == 0 then 0 else GRID / 2
-			local place = fitPlate(Vector3.new(column * columnWidth, 0, row * GRID + shift))
+			local place = fitPlate(Vector3.new(column * columnWidth, 0, row * GRID + shift), radius - PLATE_ROOM)
 			if place then
-				table.insert(places, place)
+				table.insert(plan, place)
 			end
 		end
 	end
+	return plan
 end
 
 -- The plates and the border of one field, turned and mixed at random.
-function FieldView.Tiles(): { Tile }
+function FieldView.Tiles(kind: Kind): { Tile }
+	local look = LOOKS[kind]
 	local tiles: { Tile } = {}
-	for _, place in places do
+	for _, place in places[kind] do
 		table.insert(tiles, {
-			Shape = if random:NextNumber() < 0.5 then "IcePlateA" else "IcePlateB",
+			Shape = look.Plates[random:NextInteger(1, #look.Plates)],
+			IsEdge = false,
 			Offset = place.Offset,
 			-- A sixth of a turn keeps the outline and moves the pattern.
 			Facing = CFrame.Angles(0, math.rad(60 * random:NextInteger(0, 5)), 0),
 			Scale = place.Scale,
 		})
 	end
+	local radius = AbilityConfig[kind].Radius
+	local scale = radius / EDGE_RADIUS
 	for index = 1, EDGE_PIECES do
 		local facing = CFrame.Angles(0, 2 * math.pi * index / EDGE_PIECES, 0)
-		table.insert(tiles, { Shape = "IceEdge", Offset = facing.LookVector * EDGE_DISTANCE, Facing = facing, Scale = 1 })
+		local offset = facing.LookVector * (radius - EDGE_INWARD * scale)
+		table.insert(tiles, { Shape = look.Edge, IsEdge = true, Offset = offset, Facing = facing, Scale = scale })
 	end
 	return tiles
 end
@@ -129,13 +146,14 @@ function FieldView.Lay(center: Vector3, tile: Tile, height: number, params: Rayc
 		* tile.Facing
 end
 
-local function createField(zone: BasePart)
+local function createField(zone: BasePart, kind: Kind)
+	local config, colors = AbilityConfig[kind], LOOKS[kind].Colors
 	local startsAt = zone:GetAttribute("StartsAt")
 	local params = Ground.IgnorePlayers()
 	local folder = Instance.new("Folder")
-	folder.Name = "SlowingField"
+	folder.Name = kind .. "Field"
 	local pieces: { Piece } = {}
-	for _, tile in FieldView.Tiles() do
+	for _, tile in FieldView.Tiles(kind) do
 		local part = (models:WaitForChild(tile.Shape) :: BasePart):Clone()
 		local size = part.Size * Vector3.new(tile.Scale, 1, tile.Scale)
 		local place = FieldView.Lay(zone.Position, tile, size.Y, params)
@@ -143,9 +161,11 @@ local function createField(zone: BasePart)
 			continue
 		end
 		local appearsAt = startsAt - GROW_TIME
-		if tile.Shape ~= "IceEdge" then
-			part.Color = PLATE_COLORS[random:NextInteger(1, #PLATE_COLORS)]
-			appearsAt = startsAt - DELAY + tile.Offset.Magnitude / RADIUS * (DELAY - GROW_TIME)
+		if not tile.IsEdge then
+			if colors then
+				part.Color = colors[random:NextInteger(1, #colors)]
+			end
+			appearsAt = startsAt - config.Delay + tile.Offset.Magnitude / config.Radius * (config.Delay - GROW_TIME)
 		end
 		part.Transparency = 1
 		part.CFrame = place
@@ -182,11 +202,12 @@ local function updateField(field: Field, now: number)
 end
 
 function FieldView.Start()
-	planPlates()
+	places = { Coolant = planPlates(AbilityConfig.Coolant.Radius), Mute = planPlates(AbilityConfig.Mute.Radius) }
 	local folder = Workspace:WaitForChild(Zones.FolderName)
 	local function added(zone: Instance)
-		if zone:IsA("BasePart") and zone:GetAttribute("Kind") == "Coolant" then
-			createField(zone)
+		local kind = zone:GetAttribute("Kind")
+		if zone:IsA("BasePart") and (kind == "Coolant" or kind == "Mute") then
+			createField(zone, kind)
 		end
 	end
 	folder.ChildAdded:Connect(added)

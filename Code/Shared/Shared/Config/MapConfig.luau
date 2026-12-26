@@ -17,6 +17,9 @@ return table.freeze({
 		},
 	},
 
+	-- Ferry and Post Office, where the teams start: x and z of two corners. Nobody can place a Barrier here.
+	StartAreas = { { -28, 88, 28, 112 }, { -28, -100, 28, -60 } },
+
 	-- Where the bomb can be planted. `Center` is at ground level.
 	BombSites = {
 		A = { Center = Vector3.new(-91, 0, -53), Size = Vector2.new(26, 26) },

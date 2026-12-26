@@ -18,6 +18,7 @@ local FADE_TIME = 0.8
 local INSIDE_COLORS = {
 	Vapor = Color3.fromRGB(95, 93, 101),
 	Blackout = Color3.new(0, 0, 0),
+	PopUp = Color3.fromHex("3B4152"),
 }
 local SMOKE_THICKNESS = 0.05
 

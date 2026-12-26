@@ -77,11 +77,15 @@ class Model:
     cloud: object = None            # Cloud(...), the limits of a smoke. See cloud.py
     game: object = None             # Field(...) or Thrown(...), for small things as they appear in the game. See game.py
     kit: object = None              # Kit(...), for loose pieces and everything that must fit a collision box. See kit.py
+    states: tuple = ()              # steps that stand in the same place and are never visible together, such as ("whole", "damaged").
+                                    # Parts are called "whole_1". max_triangles then counts per step, and every part must hold together by itself
     slack: float = 0                # 0.1 when the request says that sizes may differ by 10%
     grip: tuple = None              # for agents: the middle of the bar the LEFT hand holds. The right hand is the mirror image
     known_problems: list = field(default_factory=list)
     notes: list = field(default_factory=list)  # facts the main session needs, such as the place of a sight or a hand
     rounds: int = 1                 # how many build-look-fix rounds were done
+    palette: str = "shared"         # "agent" for the agents from Ping on and the things they hold: Blender/tools/agent_palette.png
+    holds: str = ""                 # for an agent: a gun of hold.GUNS, such as "ak47". Makes the sheet `held` with it in both hands
     own_colors: dict = field(default_factory=dict)  # only when the request says so: {"Steel": "282A2E"}, its own picture instead of the palette
 
     def __post_init__(self):
@@ -93,9 +97,25 @@ class Model:
             raise ValueError("export must be 'glb' or 'fbx'")
         if self.rig and (self.kind != "agent" or self.export != "fbx" or self.moves):
             raise ValueError("A rig needs kind='agent', export='fbx' and no moves: its joints move already")
+        if self.palette not in ("shared", "agent") or (self.palette == "agent" and self.own_colors):
+            raise ValueError("palette must be 'shared' or 'agent', and a model with own_colors has neither")
         self.parts = []
         if self.own_colors:
             palette.own(self.own_colors)
+
+    def together(self, objects):
+        """The objects that are visible at the same time: {step: [objects]}. Without steps: all of them, under ""."""
+        if not self.states:
+            return {"": list(objects)}
+        out = {s: [o for o in objects if o.name.startswith(f"{self.name}_{s}_")] for s in self.states}
+        if sum(map(len, out.values())) != len(objects) or not all(out.values()):
+            raise ValueError(f"Every part must belong to one of the steps {self.states}, with a name such as {self.states[0]}_1")
+        return out
+
+    @property
+    def picture(self):
+        """The color picture of this model."""
+        return own_picture(self.name) if self.own_colors else palette.AGENT_FILE if self.palette == "agent" else palette.FILE
 
     def body(self, name):
         """Start one of the 15 body parts of an agent, such as "LeftUpperArm"."""
@@ -210,7 +230,7 @@ def make_object(model, part):
         colors += s.c
     mesh = bpy.data.meshes.new(part.full)
     mesh.from_pydata([tuple(p) for p in verts], [], faces)
-    own = any(c in palette.OWN for c in colors)
+    own, second = any(c in palette.OWN for c in colors), getattr(model, "palette", "shared") == "agent"
     if own and not all(c in palette.OWN for c in colors):
         raise ValueError(f"{part.full} mixes its own colors with those of the palette")
     if own and not part.is_collision:
@@ -220,17 +240,17 @@ def make_object(model, part):
     if not part.is_collision:
         uv = mesh.uv_layers.new(name="UVMap").data
         for poly, color in zip(mesh.polygons, colors):
-            u0, v0 = palette.uv_center(color)
+            u0, v0 = palette.uv_center(color, second)
             n = poly.normal
             a = n.orthogonal().normalized() if n.length > 0 else Vector((1, 0, 0))
             b = n.cross(a)
             pts = [mesh.vertices[mesh.loops[l].vertex_index].co - poly.center for l in poly.loop_indices]
             flat = [(p.dot(a), p.dot(b)) for p in pts]
             # a small copy of the face around the middle of its cell
-            k = palette.reach(color) / max(max(abs(x), abs(y)) for x, y in flat) if any(map(any, flat)) else 0
+            k = palette.reach(color, second) / max(max(abs(x), abs(y)) for x, y in flat) if any(map(any, flat)) else 0
             for l, (x, y) in zip(poly.loop_indices, flat):
                 uv[l].uv = (u0 + x * k, v0 + y * k)
-        mesh.materials.append(palette_material(f"{model.name}_{'Glow' if part.glow else 'Palette'}", own_picture(model.name) if own else palette.FILE))
+        mesh.materials.append(palette_material(f"{model.name}_{'Glow' if part.glow else 'Palette'}", own_picture(model.name) if own else palette.AGENT_FILE if second else palette.FILE))
     mesh.polygons.foreach_set("use_smooth", [False] * len(mesh.polygons))
     mesh.update()
     obj = bpy.data.objects.new(part.full, mesh)

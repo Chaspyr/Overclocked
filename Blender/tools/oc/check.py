@@ -106,9 +106,10 @@ def face_colors(mesh):
     if len(mesh.uv_layers) == 0:
         return [None] * len(mesh.polygons)
     uv = mesh.uv_layers[0].data
-    names, own = [], any(n.image and "_colors" in n.image.name for m in mesh.materials if m for n in m.node_tree.nodes if n.type == "TEX_IMAGE")
+    pictures = [n.image.name for m in mesh.materials if m for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image]
+    names, own, second = [], any("_colors" in p for p in pictures), any("agent_palette" in p for p in pictures)
     for p in mesh.polygons:
-        cells = {palette.name_at(*uv[l].uv, own) for l in p.loop_indices}
+        cells = {palette.name_at(*uv[l].uv, own, second) for l in p.loop_indices}
         names.append(cells.pop() if len(cells) == 1 else None)
     return names
 
@@ -302,7 +303,7 @@ def _look(model, obj, r):
     if slots != [wanted]:
         r.error(f"{name}: has material {slots}, it must be only {wanted}")
     elif [n.image.filepath and bpy.path.basename(n.image.filepath) for n in mesh.materials[0].node_tree.nodes
-          if n.type == "TEX_IMAGE" and n.image] != [picture := f"{model.name}_colors.png" if model.own_colors else "palette.png"]:
+          if n.type == "TEX_IMAGE" and n.image] != [picture := model.picture.name]:
         r.error(f"{name}: its material does not use {picture}")
     area = Counter()
     for p, c in zip(mesh.polygons, face_colors(mesh)):
@@ -346,7 +347,7 @@ def _shares(area, r):
 
 def _colors(model, area, r):
     allowed = set(model.colors) | set(model.allow_reserved)
-    unknown = allowed - set(palette.CELLS)
+    unknown = allowed - set(palette.AGENT_CELLS if model.palette == "agent" else palette.CELLS)
     if unknown:
         r.error(f"Colors not in the palette: {', '.join(sorted(unknown))}")
     for c in sorted(c for c in area if c):
@@ -389,7 +390,7 @@ def _against_request(model, root, r):
     wanted = read_request(root / model.request, model.name)
     if model.kit:
         r.warn("Size and triangles are checked per piece against the kit in the script. Compare the kit with the request by hand")
-    for key, mine in () if model.kit else (("size", tuple(float(x) for x in model.size)), ("max_triangles", model.max_triangles)):
+    for key, mine in () if model.kit else (("size", tuple(float(x) for x in getattr(model.game, "asked", model.size))), ("max_triangles", model.max_triangles)):
         if wanted[key] is None:
             r.warn(f"Could not read {key} from the request. Compare it by hand")
         elif wanted[key] != mine:
@@ -399,8 +400,10 @@ def _against_request(model, root, r):
     elif "palette only" not in wanted["colors"].lower():  # otherwise every color that is not reserved is fine
         text = wanted["colors"].lower()
         for c in list(model.colors) + list(model.allow_reserved):
-            if palette.base(c).lower() not in text:
-                (r.warn if model.kit else r.error)(f"{c} is not among the colors in the request: {wanted['colors']}")
+            if palette.base(c) in palette.ACCENTS and "accent" in text:
+                continue                                        # "the accent" of the agent, without its name
+            if palette.base(c).lower() not in text:             # "in a tone that is only a little different" is for a person to judge
+                (r.warn if model.kit or " tone " in text else r.error)(f"{c} is not among the colors in the request: {wanted['colors']}")
 
 
 def check(model, objects, root):
@@ -423,12 +426,13 @@ def check(model, objects, root):
         _thickness(p, r)
     if broken:
         r.warn("Floating and double shapes were not checked, because a mesh is broken")
-    elif model.rig or model.kit:  # every part moves on its own, so its shapes must hold together without the others
+    elif model.rig or model.kit or model.states:  # every part moves on its own, so its shapes must hold together without the others
         for o in visible:
             _connected(model, [p for p in pieces if p.obj == o], r)
     else:
         _connected(model, pieces, r)
-    _flicker(visible, r)
+    for state, group in model.together(visible).items():
+        _flicker(group, r, f" in step {state}" if state else "")
     known = len(r.errors)
     for move in model.moves if not any(e.startswith("Flicker") for e in r.errors) else ():
         names = {p.name for p in model.parts if bpy.data.objects.get(p.full)}
@@ -448,7 +452,7 @@ def check(model, objects, root):
         r.error("Two objects have the same name")
 
     count = {o.name: triangles(o) for o in objects}
-    total = sum(count[o.name] for o in visible)
+    total = max(sum(count[o.name] for o in group) for group in model.together(visible).values())
     for n, c in count.items():
         if c > ROBLOX_MAX_TRIANGLES:
             r.error(f"{n}: {c:,} triangles, Roblox allows {ROBLOX_MAX_TRIANGLES:,}")

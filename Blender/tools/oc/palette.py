@@ -2,7 +2,8 @@
 
 The colors and their tones come from Docs/art-direction.md.
 Cells never move once a model has been delivered, because models point at them.
-Write the picture again with:  blender --background --factory-startup --python-exit-code 1 --python Blender/tools/make_palette.py
+The agent palette is a second picture, for the agents from Ping on and the things they hold. See AGENT.
+Write both pictures again with:  blender --background --factory-startup --python-exit-code 1 --python Blender/tools/make_palette.py
 """
 import struct
 import zlib
@@ -57,7 +58,7 @@ MORE = {
     "Plum": ("6E4A71", "5B3A5E", "4A2E4D"),   # clothes of Haze
 }
 FREE = [(7, 0), (7, 1), (7, 2), (6, 3), (7, 3), (6, 4), (7, 4), (7, 5), (4, 7), (5, 7), (6, 7), (7, 7)]  # cells MORE may split
-ACCENTS = ("Surge", "Haze", "Ping", "Patch")
+ACCENTS = ("Surge", "Haze", "Ping", "Patch", "Loop", "Banner", "Byte", "Branch")
 # Only for the gameplay object itself. White is the blinking light of the bomb.
 RESERVED = {
     "Enemy": "F02E3C",
@@ -109,6 +110,47 @@ for _name, (_x, _y, _size) in CELLS.items():
             _BY_PART[_key] = _name
 
 
+# --- the agent palette: a second picture, for the agents from Ping on and the things they hold ---
+AGENT_FILE = FILE.with_name("agent_palette.png")
+# (lighter, base, darker). None: every tone the shared palette has of this color, with exactly the same values.
+# Each tone gets the next free cell of 32x32, from left to right and from top to bottom, so ONLY ADD AT THE END.
+AGENT = {
+    "Ink": None, "Graphite": None, "Gunmetal": None, "Leather": None, "Cream": None, "Pine": None,
+    "Skin Deep": None, "Skin Tan": None, "Skin Pale": None, "Skin Brown": None, "Skin Fair": None, "Skin Olive": None,
+    "Hair Black": None, "Hair Gray": None, "Hair Blonde": None, "Hair Ginger": None, "Hair Brown": None,
+    "Rust": ("A05A3E", "87432A", "6B3320"),
+    "Petrol": ("416B80", "2F5568", "234352"),
+    "Denim": ("4A6A94", "36547C", "294263"),
+    "Cocoa": ("735545", "5E4334", "483226"),
+    "Moss": ("63703F", "4E5A2E", "3C4622"),
+    "Mustard": ("927031", "765516", "5B4010"),
+    "Wine": ("76344B", "5E2438", "481A2A"),
+    "Midnight": ("434B82", "2E3566", "22284E"),
+    "Canvas": ("77683F", "5F5230", "494024"),
+    "Mulberry": ("924870", "7A3157", "5E2342"),
+    "Ping": (None, "5FE3C0", "3DB797"),
+    "Patch": (None, "E0568F", "B93F72"),
+    "Loop": (None, "3D8D9B", "2D6E7A"),
+    "Banner": (None, "CC70F2", "A24FC8"),
+    "Byte": (None, "FDCBF8", "D99CD4"),
+    "Branch": ("7CCB34", "62B811", "4A8F0C"),
+}
+AGENT_CELLS = {}    # name -> (x, y, size) in pixels, as CELLS
+_AGENT_AT = {}      # (column, row) -> name
+for _name, _tones in AGENT.items():
+    for _suffix, _hex in zip((" Light", "", " Dark"), _tones or (HEX.get(_name + s) for s in (" Light", "", " Dark"))):
+        if not _hex:
+            continue
+        _full, (_row, _column) = _name + _suffix, divmod(len(AGENT_CELLS), SIZE // PART)
+        if _row >= SIZE // PART:
+            raise ValueError("The agent palette is full")
+        if HEX.setdefault(_full, _hex) != _hex:
+            raise ValueError(f"{_full} is {HEX[_full]} in the shared palette and {_hex} in the agent palette")
+        if _full not in CELLS:
+            NAMES.append(_full)
+        AGENT_CELLS[_full], _AGENT_AT[_column, _row] = (_column * PART, _row * PART, PART), _full
+
+
 # --- the own colors of one model, for the few that don't use the shared palette ---
 OWN = {}            # name -> name of its base color
 _OWN_AT = {}        # (column, row) -> name
@@ -124,8 +166,8 @@ def own(colors):
     OWN.clear()
     _OWN_AT.clear()
     for name, value in colors.items():
-        if name in CELLS:
-            raise ValueError(f"{name} is already a color of the shared palette")
+        if name in HEX:
+            raise ValueError(f"{name} is already a color of the shared palette or the agent palette")
         flat = not isinstance(value, str)
         value = (value[0] if flat else value).lstrip("#").upper()
         for suffix, add in (("", 0),) if flat else (("", 0), (" Up", 7), (" Down", -5), (" Edge", 24), (" Edge Up", 38), (" Edge Down", 7)):
@@ -169,23 +211,32 @@ def rgb(name):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def uv_center(name):
-    x, y, size = CELLS[name]
+def _cell(name, agent):
+    cells = AGENT_CELLS if agent else CELLS
+    if name not in cells:
+        raise ValueError(f"{name} is not in the {'agent' if agent else 'shared'} palette")
+    return cells[name]
+
+
+def uv_center(name, agent=False):
+    """agent: in the agent palette instead of the shared one."""
+    x, y, size = _cell(name, agent)
     return (x + size / 2) / SIZE, 1 - (y + size / 2) / SIZE
 
 
-def reach(name):
+def reach(name, agent=False):
     """How far a face may reach from the middle of its cell, as a part of the picture. Far from every edge."""
-    return 6 / 64 * CELLS[name][2] / SIZE
+    return 6 / 64 * _cell(name, agent)[2] / SIZE
 
 
-def name_at(u, v, own=False):
-    """Name of the cell under a UV position, or None for an unused cell or outside the picture. own: in the model's own picture."""
+def name_at(u, v, own=False, agent=False):
+    """Name of the cell under a UV position, or None for an unused cell or outside the picture. own: in the model's own picture.
+    agent: in the agent palette."""
     if not (0 <= u < 1 and 0 < v <= 1):
         return None
     if own:
         return _OWN_AT.get((int(u * GRID), int((1 - v) * GRID)))
-    return _BY_PART.get((int(u * SIZE // PART), int((1 - v) * SIZE // PART)))
+    return (_AGENT_AT if agent else _BY_PART).get((int(u * SIZE // PART), int((1 - v) * SIZE // PART)))
 
 
 def write_png(path, width, height, rgb_rows, level=9):
@@ -201,12 +252,16 @@ def write_png(path, width, height, rgb_rows, level=9):
         + chunk(b"IEND", b""))
 
 
-def write_palette(path=FILE):
+def write_palette(path=FILE, cells=_BY_PART):
     rows = []
     for row in range(SIZE // PART):
         line = b""
         for column in range(SIZE // PART):
-            name = _BY_PART.get((column, row))
+            name = cells.get((column, row))
             line += bytes.fromhex(HEX[name] if name else UNUSED) * PART
         rows += [line] * PART
     write_png(path, SIZE, SIZE, rows)
+
+
+def write_agent_palette(path=AGENT_FILE):
+    write_palette(path, _AGENT_AT)

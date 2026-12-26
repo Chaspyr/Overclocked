@@ -1,6 +1,7 @@
 --!strict
 -- Which agent each player has, their ability charges and their Overclock points.
--- Attributes on the Player: Agent, AgentLocked, OverclockPoints, and BoughtBasic (charges bought this round).
+-- Attributes on the Player: Agent, AgentChosen (by the player), AgentLocked (the match has started), OverclockPoints,
+-- and BoughtBasic (charges bought this round).
 -- The attributes on the character are described in Shared/Simulation/Abilities.
 
 local Players = game:GetService("Players")
@@ -10,6 +11,7 @@ local Shared = ReplicatedStorage.Shared
 local Abilities = require(Shared.Simulation.Abilities)
 local AbilityConfig = require(Shared.Config.AbilityConfig)
 local AgentConfig = require(Shared.Config.Agents)
+local AgentPicks = require(Shared.Match.AgentPicks)
 local MatchState = require(Shared.Match.MatchState)
 local AbilityEffects = require(script.Parent.AbilityEffects)
 local Economy = require(script.Parent.Economy)
@@ -18,7 +20,7 @@ local Shop = require(script.Parent.Shop)
 
 local Agents = {}
 
--- Set by Match. Called when a living player picks another agent during warmup, to give them that body.
+-- Set by Match. Called when a living player gets another agent during warmup, to give them that body.
 Agents.OnAgentChanged = nil :: ((player: Player) -> ())?
 
 -- Unused basic charges that survivors take to the next round.
@@ -48,6 +50,7 @@ local function equip(player: Player, state: Humanoid, basicCharges: number)
 	eliminations[player] = 0
 	state:SetAttribute("Agent", player:GetAttribute("Agent"))
 	state:SetAttribute("Signature", agentOf(player).Signature.Charges)
+	state:SetAttribute("SignatureBackAt", 0)
 	state:SetAttribute("Basic", basicCharges)
 	refresh(player, state)
 end
@@ -99,7 +102,7 @@ function Agents.AddPoint(player: Player)
 	end
 end
 
--- Eliminations earn back a used signature and extend Redline.
+-- Eliminations earn back a used signature, extend Redline, and refresh Loop during his Refresh.
 function Agents.OnElimination(player: Player)
 	local state = livingState(player)
 	if state == nil then
@@ -107,6 +110,12 @@ function Agents.OnElimination(player: Player)
 	end
 	if Abilities.IsRedlining(state, time()) then
 		state:SetAttribute("RedlineEndsAt", state:GetAttribute("RedlineEndsAt") + AbilityConfig.Redline.PerElimination)
+	end
+	local root = state.Parent and state.Parent:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root and Abilities.IsRefreshing(state, time()) then
+		Shop.Refresh(root, AbilityConfig.Refresh.Health)
+		-- For the sound, also when his health was already full.
+		state:SetAttribute("RefreshedAt", time())
 	end
 	local signature = agentOf(player).Signature
 	local charges = state:GetAttribute("Signature") or 0
@@ -119,16 +128,45 @@ function Agents.OnElimination(player: Player)
 	end
 end
 
-local function choose(player: Player, id: unknown)
-	if typeof(id) ~= "string" or AgentConfig[id] == nil then
-		return
-	end
-	if player:GetAttribute("AgentLocked") or player:GetAttribute("Agent") == id then
+local function give(player: Player, id: string)
+	if player:GetAttribute("Agent") == id then
 		return
 	end
 	player:SetAttribute("Agent", id)
 	if livingState(player) and MatchState.Phase() == "Warmup" and Agents.OnAgentChanged then
 		Agents.OnAgentChanged(player)
+	end
+end
+
+-- Teammates who have this player's agent without having chosen it get another one.
+local function makeRoom(player: Player)
+	for _, other in AgentPicks.TeammatesWith(player, player:GetAttribute("Agent")) do
+		give(other, AgentPicks.FirstFree(other))
+	end
+end
+
+local function choose(player: Player, id: unknown)
+	if typeof(id) ~= "string" or AgentConfig[id] == nil then
+		return
+	end
+	if player:GetAttribute("AgentLocked") or AgentPicks.TakenBy(player, id) then
+		return
+	end
+	player:SetAttribute("AgentChosen", true)
+	give(player, id)
+	makeRoom(player)
+end
+
+-- Call right after a player gets a team or goes to the other one. Whoever chose an agent there first keeps it.
+function Agents.JoinTeam(player: Player)
+	local id = player:GetAttribute("Agent") or AbilityConfig.DefaultAgent
+	if AgentPicks.IsKept(player) and AgentPicks.TakenBy(player, id) == nil then
+		makeRoom(player)
+	elseif #AgentPicks.TeammatesWith(player, id) > 0 then
+		player:SetAttribute("AgentChosen", false)
+		give(player, AgentPicks.FirstFree(player))
+	else
+		give(player, id)
 	end
 end
 
@@ -152,6 +190,25 @@ local function buyCharge(player: Player)
 		state:SetAttribute("Basic", charges + 1)
 		player:SetAttribute("BoughtBasic", bought + 1)
 		Economy.Add(player, -basic.Price)
+	end
+end
+
+-- Some signatures come back after a while. The next charge only starts once this one is back.
+local function regainOverTime(now: number)
+	for _, player in Players:GetPlayers() do
+		local state = livingState(player)
+		local signature = agentOf(player).Signature
+		local charges = if state then state:GetAttribute("Signature") or signature.Charges else signature.Charges
+		if state == nil or signature.RegainTime == nil or charges >= signature.Charges then
+			continue
+		end
+		local backAt = state:GetAttribute("SignatureBackAt") or 0
+		if backAt == 0 then
+			state:SetAttribute("SignatureBackAt", now + signature.RegainTime)
+		elseif now >= backAt then
+			state:SetAttribute("Signature", charges + 1)
+			state:SetAttribute("SignatureBackAt", 0)
+		end
 	end
 end
 
@@ -182,13 +239,15 @@ function Agents.Update()
 		AbilityEffects.Create(use)
 	end
 	table.clear(used)
+	regainOverTime(time())
 	if MatchState.Phase() == "Warmup" then
 		refillForWarmup(time())
 	end
 end
 
 local function join(player: Player)
-	player:SetAttribute("Agent", AbilityConfig.DefaultAgent)
+	-- Match may have given this player a team already, and with it an agent.
+	player:SetAttribute("Agent", player:GetAttribute("Agent") or AbilityConfig.DefaultAgent)
 	player:SetAttribute("OverclockPoints", 0)
 	player:SetAttribute("BoughtBasic", 0)
 end

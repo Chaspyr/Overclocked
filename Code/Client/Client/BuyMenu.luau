@@ -11,13 +11,12 @@ local MatchState = require(Shared:WaitForChild("Match"):WaitForChild("MatchState
 local Abilities = require(Shared:WaitForChild("Simulation"):WaitForChild("Abilities"))
 local ShopItems = require(Shared:WaitForChild("Config"):WaitForChild("ShopItems"))
 local OpenMenu = require(script.Parent:WaitForChild("OpenMenu"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 local Style = require(script.Parent:WaitForChild("Style"))
 
 local WHITE = Style.White
 local GREY = Style.Grey
 local GREEN = Style.Green
--- Rows that can't be used now are see-through, so they don't depend on a text color.
-local INACTIVE_TRANSPARENCY = 0.6
 local ROW_HEIGHT = 42
 local ROW_GAP = 4
 local COLUMN_WIDTH = 236
@@ -88,6 +87,11 @@ local function chargeOffer(player: Player, state: Humanoid, basic: Agents.Basic)
 	return tostring(basic.Price), if affordable then WHITE else GREY, affordable
 end
 
+-- Follows what the row offers, so it doesn't wait for the server.
+local function playPressed(label: string, active: boolean)
+	Sounds.Play(if not active then "CantUse" elseif label == "Refund" then "MenuRefund" else "MenuBuy")
+end
+
 function BuyMenu.Start()
 	local player = Players.LocalPlayer
 	local buy = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Buy") :: RemoteEvent
@@ -150,6 +154,11 @@ function BuyMenu.Start()
 		row.Name.Text = item.Name
 		row.Detail.Text = item.Detail
 		row.Button.Activated:Connect(function()
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root then
+				local label, _, active = offer(player, root, item)
+				playPressed(label, active)
+			end
 			buy:FireServer(item.Id)
 		end)
 		table.insert(rows, { Item = item, Row = row })
@@ -167,6 +176,13 @@ function BuyMenu.Start()
 	chargeTitle.TextColor3 = GREY
 	local chargeRow = addRow("Charge", "Sidearm", chargeIndex)
 	chargeRow.Button.Activated:Connect(function()
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local state = if root then Abilities.State(root) else nil
+		local agent = state and Agents[state:GetAttribute("Agent") or ""]
+		if state and agent then
+			local label, _, active = chargeOffer(player, state, agent.Basic)
+			playPressed(label, active)
+		end
 		buyCharge:FireServer()
 	end)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -197,7 +213,7 @@ function BuyMenu.Start()
 			row.Price.TextColor3 = color
 			row.Name.TextColor3 = if active then WHITE else GREY
 			row.Button.AutoButtonColor = active
-			row.Button.BackgroundTransparency = if active then 0 else INACTIVE_TRANSPARENCY
+			row.Button.BackgroundTransparency = if active then 0 else Style.InactiveTransparency
 		end
 		for _, entry in rows do
 			show(entry.Row, offer(player, root, entry.Item))

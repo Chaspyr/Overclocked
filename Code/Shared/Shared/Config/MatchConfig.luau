@@ -18,6 +18,8 @@ return table.freeze({
 	MatchEndTime = 10,
 	WarmupRespawnTime = 2,
 
+	AssistDamage = 40, -- to someone whom a teammate then eliminates in the same round
+
 	PlantTime = 4,
 	BombTime = 45,
 	DefuseTime = 7, -- progress is saved at the halfway point

@@ -19,6 +19,8 @@ local GROUPS: { any } = {
 			{ Name = "MenuAction", Type = Enum.InputActionType.Bool, Keys = { Enum.KeyCode.ButtonSelect } },
 			{ Name = "BuyMenuAction", Type = Enum.InputActionType.Bool, Keys = { Enum.KeyCode.B } },
 			{ Name = "AgentMenuAction", Type = Enum.InputActionType.Bool, Keys = { Enum.KeyCode.N } },
+			-- Held to look at the scoreboard while playing.
+			{ Name = "ScoreMenuAction", Type = Enum.InputActionType.Bool, Keys = { Enum.KeyCode.Tab } },
 			{ Name = "SettingsMenuAction", Type = Enum.InputActionType.Bool, Keys = { Enum.KeyCode.P } },
 		},
 	},

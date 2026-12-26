@@ -24,6 +24,9 @@ local PLANTED_MESSAGE_TIME = 3
 
 local MatchHud = {}
 
+-- Whether a large message is on screen.
+MatchHud.HasTitle = false
+
 local function text(parent: Instance, x: number, y: number, width: number, size: number, color: Color3): TextLabel
 	local label = Instance.new("TextLabel")
 	label.AnchorPoint = Vector2.new(0.5, 0)
@@ -60,6 +63,7 @@ local function warmupHint(): string
 	if Device.Kind() == "Keyboard" then
 		return Controls.Hint("Press %s for your agent", "AgentMenuAction", "")
 			.. Controls.Hint(", %s for free weapons", "BuyMenuAction", "")
+			.. Controls.Hint(", %s for the scoreboard", "ScoreMenuAction", "")
 			.. Controls.Hint(", %s for settings", "SettingsMenuAction", "")
 	end
 	return Controls.Hint("Press %s for your agent and free weapons", "MenuAction", "Tap BUY for your agent and free weapons")
@@ -95,6 +99,7 @@ function MatchHud.Start()
 	RunService.RenderStepped:Connect(function()
 		-- There, a menu lies on top of the score.
 		gui.Enabled = not (OpenMenu.Any() and Style.IsLowScreen())
+		MatchHud.HasTitle = title.Text ~= ""
 		local state = MatchState.Get()
 		if state == nil then
 			return
@@ -149,7 +154,8 @@ function MatchHud.Start()
 			title.Text = "BUY PHASE"
 			local toBuy = Controls.Hint("Press %s to buy", "BuyMenuAction", "Tap BUY to buy")
 			subtitle.Text = if Rules.IsOvertime(round)
-				then `Overtime: lead by {MatchConfig.WinBy} to win. {toBuy}`
+				-- On touch, this has to fit next to the minimap, and the button already says it.
+				then `Overtime: lead by {MatchConfig.WinBy} to win{if Device.Kind() == "Touch" then "" else `. {toBuy}`}`
 				elseif round == MatchConfig.RoundsPerHalf + 1 then `Sides swapped. {toBuy}`
 				else toBuy
 		elseif phase == "Planted" and os.clock() - phaseSince < PLANTED_MESSAGE_TIME then

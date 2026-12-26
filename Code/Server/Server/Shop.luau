@@ -105,6 +105,25 @@ local function equip(character: Model, equipment: Equipment)
 	root:SetAttribute("Health", MAX_HEALTH)
 end
 
+function Shop.IsHurt(root: BasePart): boolean
+	return root:GetAttribute("Health") < MAX_HEALTH
+end
+
+-- Gives health to someone who is alive, never shield.
+function Shop.Heal(root: BasePart, health: number)
+	root:SetAttribute("Health", math.min(root:GetAttribute("Health") + health, MAX_HEALTH))
+end
+
+-- What an elimination gives during a Refresh: health, and a full magazine for the gun in hand.
+function Shop.Refresh(root: BasePart, health: number)
+	Shop.Heal(root, health)
+	local weapon = Loadout.Held(root)
+	if not weapon.Melee then
+		root:SetAttribute("Ammo" .. Loadout.HeldSlot(root), weapon.Magazine)
+		root:SetAttribute("ReloadEndsAt", 0)
+	end
+end
+
 function Shop.EquipForWarmup(player: Player, character: Model)
 	equip(character, practice[player] or PRACTICE)
 end

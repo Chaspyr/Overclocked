@@ -96,7 +96,7 @@ def _read_glb(path, expected, textured, picture=palette.FILE):
 
 def reopen(path, before, textured=True, rig=None, picture=palette.FILE):
     """Open the export in an empty scene and compare. This throws the current scene away."""
-    errors = _read_glb(path, list(before), textured, picture) if path.suffix == ".glb" else r15.check_file(path)[0] if rig else []
+    errors = _read_glb(path, list(before), textured, picture) if path.suffix == ".glb" else r15.check_file(path, picture)[0] if rig else []
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if path.suffix == ".glb":
         bpy.ops.import_scene.gltf(filepath=str(path))

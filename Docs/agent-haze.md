@@ -1,6 +1,6 @@
 # Haze: look
 
-**Status:** approved by the project owner on 2026-12-24. The model is requested in `Blender/requests/002-haze.md`.
+**Status:** approved by the project owner on 2026-12-24. The model was made for `Blender/requests/002-haze.md` and is in the game.
 
 Haze's abilities are already built and stay the same. This is only about how Haze looks. The general rules are in [art-direction.md](art-direction.md).
 

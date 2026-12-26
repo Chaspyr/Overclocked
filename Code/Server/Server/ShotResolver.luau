@@ -1,5 +1,6 @@
 --!strict
 -- Decides what each shot hit and applies the damage. Server only.
+-- Barriers, stuck scanners, mice, plants and other things that can break have the attribute Health, see AbilityParts.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7,13 +8,22 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
+local Abilities = require(Shared.Simulation.Abilities)
 local Ballistics = require(Shared.Combat.Ballistics)
 local Gunplay = require(Shared.Simulation.Gunplay)
 local Hitboxes = require(Shared.Combat.Hitboxes)
 local LagCompensation = require(script.Parent.LagCompensation)
 local Remotes = require(script.Parent.Remotes)
+local Zones = require(Shared.Combat.Zones)
 
-type HitReport = { Player: Player, Victim: Player?, Zone: Hitboxes.Zone, Damage: number, Killed: boolean }
+type HitReport = {
+	Player: Player,
+	Victim: Player?,
+	Weapon: string,
+	Zone: Hitboxes.Zone,
+	Damage: number,
+	Killed: boolean,
+}
 type NearMiss = { Victim: Player, Point: Vector3 }
 type ShotReport = { Player: Player, Silenced: boolean, Origin: Vector3, Ends: { Vector3 } }
 
@@ -24,7 +34,9 @@ local UPPER_BODY = Vector3.new(0, 1, 0)
 local ShotResolver = {}
 
 -- Set by Match. Called after the step in which a player eliminated another player.
-ShotResolver.OnElimination = nil :: ((player: Player, victim: Player) -> ())?
+ShotResolver.OnElimination = nil :: ((player: Player, victim: Player, weapon: string, head: boolean) -> ())?
+-- The same for a hit that someone survived.
+ShotResolver.OnDamage = nil :: ((player: Player, victim: Player, damage: number) -> ())?
 
 -- Remotes cannot fire inside the simulation, so reports wait here until the step is over.
 local hitReports: { HitReport } = {}
@@ -32,7 +44,14 @@ local shotReports: { ShotReport } = {}
 local nearMisses: { NearMiss } = {}
 local knifeHits: { Vector3 } = {}
 
+-- First the extra protection of a Safe Mode, then the shield, then health. Returns whether nothing is left.
 local function applyDamage(root: BasePart, amount: number): boolean
+	local state = Abilities.State(root)
+	local extra = if state then math.min(Abilities.ExtraShield(state, time()), amount) else 0
+	if state and extra > 0 then
+		state:SetAttribute("ExtraShield", state:GetAttribute("ExtraShield") - extra)
+		amount -= extra
+	end
 	local health = root:GetAttribute("Health") or 0
 	local shield = root:GetAttribute("Shield") or 0
 	local absorbed = math.min(shield, amount)
@@ -40,6 +59,19 @@ local function applyDamage(root: BasePart, amount: number): boolean
 	root:SetAttribute("Shield", shield - absorbed)
 	root:SetAttribute("Health", health)
 	return health <= 0
+end
+
+-- Clients hide the body and show it breaking up. Here it stops, or it would fall over and stand in the way unseen.
+local function stopBody(character: Model, humanoid: Humanoid)
+	-- Otherwise the Humanoid turns the collisions back on.
+	humanoid.EvaluateStateMachine = false
+	for _, part in character:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanQuery = false
+		end
+	end
 end
 
 local function wallParams(): RaycastParams
@@ -57,6 +89,18 @@ end
 
 local function areTeammates(player: Player, other: Player?): boolean
 	return other ~= nil and other.Team ~= nil and other.Team == player.Team
+end
+
+-- Only takes the health away. AbilityEffects removes what is broken after the step.
+local function damageObject(player: Player, object: Instance, amount: number)
+	local health = object:GetAttribute("Health")
+	if health == nil then
+		return
+	end
+	local owner = Players:GetPlayerByUserId(object:GetAttribute("EnemiesOnly") or 0)
+	if owner == nil or (owner ~= player and not areTeammates(player, owner)) then
+		object:SetAttribute("Health", math.max(0, health - math.round(amount)))
+	end
 end
 
 -- The point where a bullet passes closest to `target`, or nil if it stays too far away, or starts or ends there.
@@ -111,6 +155,11 @@ local function resolve(shot: Gunplay.Shot)
 	for _, direction in shot.Directions do
 		local wall = Workspace:Raycast(shot.Origin, direction * shot.Weapon.Range, params)
 		local distance = if wall then wall.Distance else shot.Weapon.Range
+		-- A knife is no bullet.
+		local stopped = if shot.Weapon.Melee then nil else Zones.BulletStop(shot.Origin, direction, distance)
+		if stopped then
+			distance, wall = stopped, nil
+		end
 		local hitRoot: BasePart? = nil
 		local hitZone: Hitboxes.Zone? = nil
 		for root, pose in poses do
@@ -120,6 +169,9 @@ local function resolve(shot: Gunplay.Shot)
 			end
 		end
 		table.insert(ends, shot.Origin + direction * distance)
+		if wall and not hitRoot then
+			damageObject(shot.Player, wall.Instance, Ballistics.Damage(shot.Weapon, "Body", distance))
+		end
 		if hitRoot and hitZone then
 			local damage = Ballistics.Damage(shot.Weapon, hitZone, distance)
 			local hit = hits[hitRoot]
@@ -152,6 +204,7 @@ local function resolve(shot: Gunplay.Shot)
 		table.insert(hitReports, {
 			Player = shot.Player,
 			Victim = Players:GetPlayerFromCharacter(root.Parent),
+			Weapon = shot.Weapon.Name,
 			Zone = hit.Zone,
 			Damage = damage,
 			Killed = applyDamage(root, damage),
@@ -175,8 +228,12 @@ function ShotResolver.Start()
 			if report.Victim then
 				wasHit:FireClient(report.Victim)
 			end
-			if report.Killed and report.Victim and ShotResolver.OnElimination then
-				ShotResolver.OnElimination(report.Player, report.Victim)
+			if report.Victim == nil then
+				continue
+			elseif report.Killed and ShotResolver.OnElimination then
+				ShotResolver.OnElimination(report.Player, report.Victim, report.Weapon, report.Zone == "Head")
+			elseif not report.Killed and ShotResolver.OnDamage then
+				ShotResolver.OnDamage(report.Player, report.Victim, report.Damage)
 			end
 		end
 		table.clear(hitReports)
@@ -207,6 +264,9 @@ function ShotResolver.Start()
 			local health = root and root:GetAttribute("Health")
 			if humanoid and health and humanoid.Health > 0 and humanoid.Health ~= health then
 				humanoid.Health = health
+			end
+			if humanoid and root and humanoid.Health <= 0 and not root.Anchored then
+				stopBody(character :: Model, humanoid)
 			end
 		end
 	end)

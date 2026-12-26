@@ -41,6 +41,9 @@ Style.AbilityBarHeight = 34
 -- Where the text about planting and capturing is on touch, as a part of the height. The button is below it.
 Style.TouchUseHeight = 0.55
 
+-- Buttons in a menu that can't be used now are see-through, so they don't depend on a text color.
+Style.InactiveTransparency = 0.6
+
 local MENU_TOP = 224
 -- With less height than this, a menu moves up to below the buttons of Roblox.
 local LOW_SCREEN = 636
@@ -147,7 +150,7 @@ function Style.Cut(gui: GuiObject, cut: number)
 	gradient.Parent = gui
 end
 
-local function createPanel(parent: Instance, width: number, height: number, cut: number, transparency: number): Frame
+local function createPanel(parent: Instance?, width: number, height: number, cut: number, transparency: number): Frame
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.fromOffset(width, height)
 	frame.BackgroundColor3 = Style.Ink
@@ -159,7 +162,7 @@ local function createPanel(parent: Instance, width: number, height: number, cut:
 end
 
 -- Text on screen while playing. White and empty at first.
-function Style.HudLabel(parent: Instance, size: number): TextLabel
+function Style.HudLabel(parent: Instance?, size: number): TextLabel
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Font = Style.Font
@@ -172,7 +175,7 @@ function Style.HudLabel(parent: Instance, size: number): TextLabel
 end
 
 -- The background of something that is on screen while playing.
-function Style.HudPanel(parent: Instance, width: number, height: number, cut: number): Frame
+function Style.HudPanel(parent: Instance?, width: number, height: number, cut: number): Frame
 	return createPanel(parent, width, height, cut, HUD_TRANSPARENCY)
 end
 
@@ -220,8 +223,22 @@ function Style.Button(parent: Instance, x: number, y: number, width: number, hei
 	return button
 end
 
--- A white line around a button, for the current choice. It shows the choice without depending on a color.
-function Style.ChosenBorder(button: TextButton): Path2D
+-- A row in a menu that can't be pressed. It looks the same as a button.
+function Style.Card(parent: Instance, x: number, y: number, width: number, height: number): Frame
+	local card = Instance.new("Frame")
+	card.Position = UDim2.fromOffset(x, y)
+	card.Size = UDim2.fromOffset(width, height)
+	card.BackgroundColor3 = Style.Graphite
+	card.BorderSizePixel = 0
+	Style.Cut(card, BUTTON_CUT)
+	card.Parent = parent
+	return card
+end
+
+-- A white line around a button, for the current choice, or around our own row. It doesn't depend on a color.
+-- `cut` is that of the corners, if it isn't a button or a card.
+function Style.ChosenBorder(gui: GuiObject, cut: number?): Path2D
+	local corner = cut or BUTTON_CUT
 	local point = Path2DControlPoint.new
 	local border = Instance.new("Path2D")
 	border.Closed = true
@@ -229,14 +246,14 @@ function Style.ChosenBorder(button: TextButton): Path2D
 	border.Thickness = BORDER_THICKNESS
 	border.Visible = false
 	border:SetControlPoints({
-		point(UDim2.new(0, BUTTON_CUT, 0, 0)),
+		point(UDim2.new(0, corner, 0, 0)),
 		point(UDim2.new(1, 0, 0, 0)),
-		point(UDim2.new(1, 0, 1, -BUTTON_CUT)),
-		point(UDim2.new(1, -BUTTON_CUT, 1, 0)),
+		point(UDim2.new(1, 0, 1, -corner)),
+		point(UDim2.new(1, -corner, 1, 0)),
 		point(UDim2.new(0, 0, 1, 0)),
-		point(UDim2.new(0, 0, 0, BUTTON_CUT)),
+		point(UDim2.new(0, 0, 0, corner)),
 	})
-	border.Parent = button
+	border.Parent = gui
 	return border
 end
 

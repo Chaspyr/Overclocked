@@ -1,13 +1,22 @@
 --!strict
--- Every sound in the game. Audio/make_sounds.py and Audio/make_gun_sounds.py make the files, and also print these volumes.
+-- Every sound in the game. The scripts make_*.py in Audio/ make the files, and also print these volumes.
 -- A number at the end is one of several versions, see Sounds.PlayVersion.
 -- Range: at this many studs the sound is gone. Without it, the sound only plays straight in the ears of one player.
 -- Floor: never gets quieter than this part of its volume, so the whole map hears it.
 -- ThroughWalls: walls don't muffle it.
+-- NeverMuted: a Mute of Banner doesn't silence it. It doesn't silence sounds that go through walls or have no range either.
 -- Shot: in a large fight, the quietest of these are left out first.
 -- An empty Asset is silent.
 
-export type Sound = { Asset: string, Volume: number, Range: number?, Floor: number?, ThroughWalls: boolean?, Shot: boolean? }
+export type Sound = {
+	Asset: string,
+	Volume: number,
+	Range: number?,
+	Floor: number?,
+	ThroughWalls: boolean?,
+	NeverMuted: boolean?,
+	Shot: boolean?,
+}
 
 return table.freeze({
 	Dash = { Asset = "rbxassetid://89710348055516", Volume = 0.57, Range = 70 },
@@ -31,6 +40,53 @@ return table.freeze({
 	Blackout = { Asset = "rbxassetid://88357538829153", Volume = 0.89, Range = 150, Floor = 0.3, ThroughWalls = true },
 	BlackoutHum = { Asset = "rbxassetid://92400552524586", Volume = 0.4, Range = 25 },
 	BlackoutEnd = { Asset = "rbxassetid://89008819172147", Volume = 0.76, Range = 100 },
+
+	-- Ping and Patch. While they fly, Pulse and Jolt use the throw and the bounce of the Strobe.
+	Pulse = { Asset = "rbxassetid://120414164218739", Volume = 0.39, Range = 70 },
+	PulseBroken = { Asset = "rbxassetid://72561117436523", Volume = 0.51, Range = 50 },
+	Scanned = { Asset = "rbxassetid://78785907600930", Volume = 0.38 },
+	Jolt = { Asset = "rbxassetid://77682646006139", Volume = 0.99, Range = 70 },
+	PacketLoss = { Asset = "rbxassetid://112053641006158", Volume = 0.81, Range = 150, Floor = 0.3, ThroughWalls = true },
+	Tripwire = { Asset = "rbxassetid://84435164884552", Volume = 0.93, Range = 30 },
+	TripwireAlarm = { Asset = "rbxassetid://134743288613859", Volume = 0.62 },
+	Tripped = { Asset = "rbxassetid://136455900136112", Volume = 0.81 },
+	Barrier = { Asset = "rbxassetid://128525153986492", Volume = 1.03, Range = 70 },
+	BarrierBroken = { Asset = "rbxassetid://106680295590333", Volume = 0.7, Range = 70 },
+	Firewall = { Asset = "rbxassetid://74118618036072", Volume = 0.69, Range = 100 },
+	FirewallEnd = { Asset = "rbxassetid://122072046927910", Volume = 0.37, Range = 70 },
+
+	-- Loop and Banner. The felt starts to silence during the sound of Mute, so that one is never muted.
+	-- Neither is the dome, because it is larger than the felt.
+	Undo = { Asset = "rbxassetid://93917166850252", Volume = 0.82, Range = 30 },
+	UndoReturn = { Asset = "rbxassetid://93586979495157", Volume = 0.92, Range = 70 },
+	UndoBroken = { Asset = "rbxassetid://134215468615479", Volume = 0.74, Range = 50 },
+	Kick = { Asset = "rbxassetid://82624414833949", Volume = 0.96, Range = 70 },
+	Refresh = { Asset = "rbxassetid://85451985904791", Volume = 0.97, Range = 100 },
+	RefreshHeal = { Asset = "rbxassetid://95440799667729", Volume = 0.54, Range = 30 },
+	RefreshEnd = { Asset = "rbxassetid://137447286287413", Volume = 0.57, Range = 30 },
+	PopUp = { Asset = "rbxassetid://75486948355202", Volume = 1.05, Range = 70 },
+	PopUpClosed = { Asset = "rbxassetid://93361525121155", Volume = 0.86, Range = 70 },
+	Mute = { Asset = "rbxassetid://105145841143826", Volume = 1, Range = 50, NeverMuted = true },
+	MuteEnd = { Asset = "rbxassetid://102738202799437", Volume = 0.53, Range = 40, NeverMuted = true },
+	Incognito = { Asset = "rbxassetid://81018403822190", Volume = 1.13, Range = 100, NeverMuted = true },
+	IncognitoEnd = { Asset = "rbxassetid://99483556909927", Volume = 0.97, Range = 70, NeverMuted = true },
+
+	-- Byte and Branch. Playback only reaches whoever is close, or it would give away that the speaker is fake.
+	MouseDrive = { Asset = "rbxassetid://116511427755709", Volume = 0.48, Range = 40 },
+	Found = { Asset = "rbxassetid://127907382779102", Volume = 0.3 },
+	MouseBroken = { Asset = "rbxassetid://131561909549543", Volume = 0.42, Range = 50 },
+	Playback = { Asset = "rbxassetid://104830303808925", Volume = 0.5, Range = 15 },
+	PlaybackBroken = { Asset = "rbxassetid://136327936072760", Volume = 0.47, Range = 50 },
+	Multitask = { Asset = "rbxassetid://119490003444734", Volume = 0.65, Range = 100 },
+	Grabbed = { Asset = "rbxassetid://92658253251049", Volume = 0.75 },
+	Recovery = { Asset = "rbxassetid://119246801787975", Volume = 0.73, Range = 40 },
+	RecoveryHeal = { Asset = "rbxassetid://129555478431842", Volume = 0.25, Range = 25 },
+	RecoveryBroken = { Asset = "rbxassetid://92226183810025", Volume = 0.57, Range = 50 },
+	Tangle = { Asset = "rbxassetid://90631155662842", Volume = 0.49, Range = 30 },
+	Tangled = { Asset = "rbxassetid://122904554817076", Volume = 0.84 },
+	TangleBroken = { Asset = "rbxassetid://126532883704141", Volume = 0.47, Range = 50 },
+	SafeMode = { Asset = "rbxassetid://117571022145376", Volume = 0.78, Range = 100 },
+	SafeModeEnd = { Asset = "rbxassetid://136328184340334", Volume = 0.56, Range = 70 },
 
 	OverclockReady = { Asset = "rbxassetid://124856262841457", Volume = 0.25 },
 	CantUse = { Asset = "rbxassetid://109807372264040", Volume = 0.63 },
@@ -88,4 +144,23 @@ return table.freeze({
 	NearMiss2 = { Asset = "rbxassetid://99316349562434", Volume = 0.53, Range = 30 },
 	WallHit1 = { Asset = "rbxassetid://109359128198848", Volume = 0.64, Range = 30 },
 	WallHit2 = { Asset = "rbxassetid://133712494177057", Volume = 0.91, Range = 30 },
+
+	BombPlanting = { Asset = "rbxassetid://86448904922603", Volume = 0.77, Range = 50, NeverMuted = true },
+	BombPlanted = { Asset = "rbxassetid://96892432626294", Volume = 0.58, Range = 150, Floor = 0.3, ThroughWalls = true },
+	BombBeep = { Asset = "rbxassetid://81682343690652", Volume = 0.21, Range = 90, NeverMuted = true },
+	BombDefusing = { Asset = "rbxassetid://122246723629477", Volume = 0.6, Range = 50 },
+	BombDefused = { Asset = "rbxassetid://121288608194144", Volume = 0.6, Range = 150, Floor = 0.3, ThroughWalls = true },
+	BombBlast = { Asset = "rbxassetid://120311223573037", Volume = 1.03, Range = 250, Floor = 0.4, ThroughWalls = true },
+	BombPickup = { Asset = "rbxassetid://79003454829320", Volume = 0.51 },
+	Countdown = { Asset = "rbxassetid://83037601621474", Volume = 0.37 },
+	RoundStart = { Asset = "rbxassetid://97698396669713", Volume = 0.45 },
+	RoundWon = { Asset = "rbxassetid://81098464464789", Volume = 0.42 },
+	RoundLost = { Asset = "rbxassetid://77073004993432", Volume = 0.55 },
+	MatchWon = { Asset = "rbxassetid://105707580599432", Volume = 0.45 },
+	MatchLost = { Asset = "rbxassetid://123822644135745", Volume = 0.6 },
+	MenuOpen = { Asset = "rbxassetid://101265328912515", Volume = 0.15 },
+	MenuChoose = { Asset = "rbxassetid://85348769970266", Volume = 0.14 },
+	MenuBuy = { Asset = "rbxassetid://129523092865328", Volume = 0.16 },
+	MenuRefund = { Asset = "rbxassetid://97465371796175", Volume = 0.18 },
+	MenuClose = { Asset = "rbxassetid://102054698314692", Volume = 0.17 },
 } :: { [string]: Sound })

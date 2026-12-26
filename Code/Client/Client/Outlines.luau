@@ -1,7 +1,7 @@
 --!strict
 -- A red outline around every enemy we can see, or yellow if chosen in the settings, a blue one around teammates, and
--- a glow on players who dash or redline. They share one Highlight, because the engine shows only one per character.
--- The color of an outline always means the team, so the glow has none.
+-- a glow on players who dash, redline or refresh. They share one Highlight, because the engine shows only one per character.
+-- The color of an outline always means the team. The glow has the color of the agent.
 -- Living teammates always show, also through walls and smoke. Everyone else is hidden by them.
 -- Only for show: reads the simulation, never writes to it.
 
@@ -13,14 +13,13 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Abilities = require(Shared:WaitForChild("Simulation"):WaitForChild("Abilities"))
 local AbilityConfig = require(Shared:WaitForChild("Config"):WaitForChild("AbilityConfig"))
+local Agents = require(Shared:WaitForChild("Config"):WaitForChild("Agents"))
 local OtherPlayers = require(script.Parent:WaitForChild("OtherPlayers"))
 local Settings = require(script.Parent:WaitForChild("Settings"))
 local Spectator = require(script.Parent:WaitForChild("Spectator"))
 local ViewLag = require(script.Parent:WaitForChild("ViewLag"))
 
 local NAME = "PlayerOutline"
--- The accent color of Surge, the only agent who glows. Orange is reserved for the bomb.
-local GLOW_COLOR = Color3.fromHex("FFC21F")
 local GLOW_TRANSPARENCY = 0.6
 
 local Outlines = {}
@@ -35,7 +34,8 @@ local function isGlowing(state: Humanoid, shown: number): boolean
 		dashes[state] = endsAt
 	end
 	local dashEnd = dashes[state] or 0
-	return Abilities.IsRedlining(state, shown) or (shown < dashEnd and shown >= dashEnd - AbilityConfig.Dash.Time)
+	local isDashing = shown < dashEnd and shown >= dashEnd - AbilityConfig.Dash.Time
+	return isDashing or Abilities.IsRedlining(state, shown) or Abilities.IsRefreshing(state, shown)
 end
 
 -- No color means no team, so no outline.
@@ -68,7 +68,6 @@ local function update(character: Model, color: Color3?, throughWalls: boolean, s
 	if highlight == nil then
 		local new = Instance.new("Highlight")
 		new.Name = NAME
-		new.FillColor = GLOW_COLOR
 		new.Parent = character
 		highlight = new
 	end
@@ -78,6 +77,10 @@ local function update(character: Model, color: Color3?, throughWalls: boolean, s
 	end
 	shown.DepthMode = if throughWalls then Enum.HighlightDepthMode.AlwaysOnTop else Enum.HighlightDepthMode.Occluded
 	shown.OutlineTransparency = if outlined then 0 else 1
+	local agent = if state then Agents[state:GetAttribute("Agent") or ""] else nil
+	if agent then
+		shown.FillColor = agent.Colors.Glow or agent.Colors.Accent
+	end
 	shown.FillTransparency = if glows then GLOW_TRANSPARENCY else 1
 end
 

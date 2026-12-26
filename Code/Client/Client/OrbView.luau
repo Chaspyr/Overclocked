@@ -1,5 +1,5 @@
 --!strict
--- Shows the two orbs, with the shapes in ReplicatedStorage.EffectModels.Orb, and plays their sounds.
+-- Shows the two orbs, with the shapes in ReplicatedStorage.EffectModels.Orb. UseSounds plays the sound of capturing one.
 -- Only the base stays behind after a capture. Reads the simulation and never writes to it.
 
 local Players = game:GetService("Players")
@@ -24,7 +24,6 @@ local CAPTURE_TURN_SPEED = 9
 local CAGE_SPEED = -0.6 -- compared to the core
 local FLOAT_HEIGHT = 0.15
 local FLOAT_TIME = 3
-local FADE = 0.15
 
 type Shown = { Ground: Vector3, Floating: Folder, Core: BasePart, Glow: BasePart, Cage: BasePart, Angle: number, TakenBy: number }
 
@@ -32,8 +31,6 @@ local OrbView = {}
 
 local folder = Instance.new("Folder")
 local shown: { [string]: Shown } = {}
--- The sound of every player who captures an orb now.
-local capturing: { [Player]: Sounds.Playing } = {}
 
 local function clonePart(model: Instance, name: string, parent: Instance): BasePart
 	local part = (model:WaitForChild(name) :: BasePart):Clone()
@@ -65,35 +62,17 @@ local function create(model: Instance, ground: Vector3): Shown
 	}
 end
 
--- How far each orb has been captured, from 0 to 1. Also keeps the sounds of capturing going.
-local function updateCapturing(): { [string]: number }
+-- How far each orb has been captured, from 0 to 1.
+local function capturedParts(): { [string]: number }
 	local progress: { [string]: number } = {}
-	local busy: { [Player]: true } = {}
 	for _, player in Players:GetPlayers() do
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local name = if root and root:GetAttribute("UseKind") == "Orb" then Orbs.At(root.Position) else nil
 		if root == nil or name == nil then
 			continue
 		end
-		local isOwn = player == Players.LocalPlayer
-		local age = (if isOwn then time() else ViewLag.Time) - root:GetAttribute("UseStartedAt")
-		if age < 0 then
-			continue
-		end
-		busy[player] = true
+		local age = (if player == Players.LocalPlayer then time() else ViewLag.Time) - root:GetAttribute("UseStartedAt")
 		progress[name] = math.max(progress[name] or 0, math.min(age / HoldUse.Duration("Orb"), 1))
-		if capturing[player] == nil then
-			-- Our own sound doesn't come from a place, or it would move around while we turn.
-			local where = if isOwn then nil else shown[name].Ground + Vector3.yAxis * Orbs.Height
-			-- As long as the capture itself, so someone who hears it halfway hears how far it is.
-			capturing[player] = Sounds.Play("OrbCapture", where, { Skip = age }) :: any
-		end
-	end
-	for player, sound in capturing do
-		if not busy[player] then
-			Sounds.Stop(sound, FADE)
-			capturing[player] = nil
-		end
 	end
 	return progress
 end
@@ -113,7 +92,7 @@ local function update(deltaTime: number)
 	if state == nil then
 		return
 	end
-	local progress = updateCapturing()
+	local progress = capturedParts()
 	for name, orb in shown do
 		local takenBy = state:GetAttribute(Orbs.Attribute(name)) or 0
 		if takenBy ~= orb.TakenBy then

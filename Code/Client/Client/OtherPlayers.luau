@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 local OtherPlayers = {}
 
 OtherPlayers.AllyColor = Color3.fromHex("2F80FF")
+-- For small letters, which are too dark to read in the color above.
+OtherPlayers.AllyTextColor = Color3.fromHex("78ACFF")
 
 local function stopPredicting(instance: Instance)
 	if instance:IsA("BasePart") or instance:IsA("Humanoid") then

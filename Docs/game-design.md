@@ -147,7 +147,7 @@ Three abilities keep each agent quick to learn and cheaper to build and balance 
 
 ### First four concepts
 
-Surge and Haze are built. Ping and Patch are not.
+All eight agents are built since 2026-12-26, with their own objects and sounds. The owner approved the six new agents on 2026-12-25. All eight are compared in [agents.md](agents.md).
 
 | Agent | Role | Signature | Basic | Overclock |
 |---|---|---|---|---|
@@ -159,8 +159,10 @@ Surge and Haze are built. Ping and Patch are not.
 ### Selection
 
 - Players choose during warmup, and the choice is final once the match starts.
-- Each agent can be picked once per team, except in the first playable, where duplicates are allowed.
-- Unique picks need at least five agents. The launch target is eight, two per role.
+- Each agent can be in a team once. The other team can have the same one. Built on 2026-12-26.
+- Whoever chooses first keeps the agent. The menu shows who has it.
+- Everyone gets a free agent when they join. Until they choose, a teammate can still choose that one, and they get another.
+- There are eight agents, two per role.
 
 ### Ability rules
 
@@ -169,7 +171,7 @@ Surge and Haze are built. Ping and Patch are not.
   - The ability key takes the ability in hand. The gun is away, so the player can't shoot.
   - A projection shows where the ability will be thrown, or how it will look when it is placed. All projections are aqua (`#00FFFF`) and 50% transparent. Only the player who holds the ability sees it.
   - The fire button confirms. Pressing the same ability key again cancels, without losing the charge. After both, the player holds the last weapon again.
-- Abilities that only change the player, such as Dash and Redline, still work at once.
+- Abilities that only change the player, such as Dash, Redline and Refresh, still work at once.
 - Abilities do little or no damage.
 - A flash, smoke, void wall or slowing field affects teammates too, and the player who used it.
 - Smoke and void walls stop sight, but not bullets or players.
@@ -187,6 +189,8 @@ Surge and Haze are built. Ping and Patch are not.
 
 - **In match:** health, shield, ammo, abilities, credits, timer, score, players alive, minimap and elimination feed.
 - **Buy menu**, **agent select**, **scoreboard** and **crosshair settings**.
+- **Built:** everything above except the crosshair settings.
+- **Minimap:** the whole map, with your own side at the bottom. Enemies only show while you or a teammate see them.
 - **Settings menu:** opens with P, or with the menu button on other devices. Enemies can be red or yellow, for players who are color blind. Sliders set the volume, and the look speed for controllers and touch. More settings, such as the crosshair, come later.
 
 ## Platforms
@@ -219,7 +223,7 @@ What has been built is described in [technical-design.md](technical-design.md).
 
 ## Open decisions
 
-1. **Agents:** whether Ping and Patch fit the vision. Surge, Haze and the three-ability kit are approved.
+1. **Agents:** all eight are approved. The values of the six new ones are first guesses, to tune in playtests.
 2. **Platforms:** aim help for controllers and touch, and whether players on different devices meet in the same match.
 3. **Monetization:** whether to commit to cosmetics only.
 4. **Scoping with other guns:** which guns can scope, and what it changes, such as zoom, accuracy and movement speed. Only the Sniper can scope in the game now.

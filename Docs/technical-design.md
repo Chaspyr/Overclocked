@@ -34,6 +34,7 @@ Guides: [server authority](https://create.roblox.com/docs/en-us/projects/server-
 | `Shared/Simulation/Movement` | Both | Run, walk, crouch |
 | `Shared/Simulation/Gunplay` | Both | Firing, ammo, reload, weapon switching |
 | `Shared/Config/MatchConfig` | Both | Match length, phase times, and bomb and orb distances |
+| `Shared/Config/MapPlan` | Both | The floors and cover of the map as rectangles, for the minimap |
 | `Shared/Config/MapConfig` | Both | Start positions, bomb sites and orbs of the map |
 | `Shared/Match/Rules` | Both | Pure rules: sides, round result, match winner |
 | `Shared/Match/MatchState` | Both | Reads the current match state |
@@ -48,6 +49,7 @@ Guides: [server authority](https://create.roblox.com/docs/en-us/projects/server-
 | `Shared/Config/SettingsConfig` | Both | Every setting a player can choose, with its options and colors |
 | `Shared/Config/SoundConfig` | Both | The file, loudness and distance of every sound |
 | `Shared/Combat/AbilityAim` | Both | Where an ability will land or stand. The server and the projection use the same calculation |
+| `Shared/Combat/Driving` | Both | How a mouse of Byte drives over the floor. The server and the projection use the same steps |
 | `Shared/Combat/Ground` | Both | Finds where something lands on the ground |
 | `Shared/Combat/Zones` | Both | Whether smoke or a void wall is in the way, and slowing fields |
 | `Shared/Simulation/Abilities` | Both | Taking abilities in hand, confirming, canceling and using them |
@@ -56,12 +58,24 @@ Guides: [server authority](https://create.roblox.com/docs/en-us/projects/server-
 | `Server/Main` | Server | Starts the server |
 | `Server/Remotes` | Server | Creates the remotes |
 | `Server/Economy` | Server | Credits and payouts |
+| `Server/Scores` | Server | Counts eliminations, deaths and assists, and tells clients about each elimination |
+| `Server/Spotting` | Server | Decides which enemies each team sees, for the minimap |
 | `Server/Shop` | Server | Purchases, refunds and equipment between rounds |
 | `Server/Bomb` | Server | Carrier, dropping, pickup, plant, defuse and blast |
 | `Server/OrbCaptures` | Server | Gives a point for a captured orb |
 | `Server/Drops` | Server | Dropping weapons and picking them up |
+| `Shared/Match/AgentPicks` | Both | Which agents are taken in a team |
 | `Server/Agents` | Server | Agent choice, charges and Overclock points |
-| `Server/AbilityEffects` | Server | Smoke, void walls, slowing fields and flashes in the world |
+| `Server/AbilityEffects` | Server | What every ability does in the world: smoke, walls, fields, screens and the wave |
+| `Server/AbilityParts` | Server | Makes and clears the parts of abilities, and lets some of them be shot |
+| `Server/ThrownAbilities` | Server | The flight of Strobe, Pulse, Jolt and Playback, and what happens where they end |
+| `Server/Tripwires` | Server | Placing wires, and who crosses them |
+| `Server/Tapes` | Server | The tapes of Undo, and what cancels a return |
+| `Server/Mice` | Server | The mice of Mouse and Multitask: driving, finding and holding on |
+| `Server/Speakers` | Server | The speakers of Playback once they lie still |
+| `Server/Plants` | Server | The healing of Recovery |
+| `Server/Tangles` | Server | The cables of Tangle, and who steps on them |
+| `Server/Targets` | Server | Who is alive, an enemy or in sight, and sends marks and messages |
 | `Server/Match` | Server | Teams, phases, scoring and round spawns |
 | `Server/Spawner` | Server | Spawns players with the body of their agent |
 | `Server/LagCompensation` | Server | Remembers and publishes positions, and rewinds for shots |
@@ -79,19 +93,35 @@ Guides: [server authority](https://create.roblox.com/docs/en-us/projects/server-
 | `Client/BodyPose` | Client | Bends the visible bodies of other players into the shared pose |
 | `Client/WeaponMotion` | Client | Turns weapon state into kick, reload, drawing, knife cuts and the movement of every part |
 | `Client/MatchHud` | Client | Score, timer, players alive and round messages. Our own team is in the ally blue |
+| `Client/EliminationFeed` | Client | The list at the top right of who eliminated whom |
+| `Client/Minimap` | Client | The map from above at the top left |
+| `Client/Scoreboard` | Client | Both teams with their numbers. Also turns off the player list of Roblox |
 | `Client/BarrierView` | Client | Shows the walls of the buy phase while they are closed |
 | `Client/BombHud` | Client | Bomb carrier, bomb marker, and the start of the blast |
-| `Client/BombView` | Client | The bomb on the ground and its blinking light |
+| `Client/BombView` | Client | The bomb on the ground, its blinking light and its beep |
 | `Client/UseHud` | Client | Prompt and progress bar for planting, defusing and orbs |
-| `Client/OrbView` | Client | The two orbs and their sounds |
-| `Client/Effects` | Client | The pictures of the bomb blast, the Strobe's flash and a captured orb, and loading the effect shapes early |
-| `Client/FieldView` | Client | The ice plates and white border of Coolant |
-| `Client/StrobeView` | Client | The thrown Strobe canister |
+| `Client/OrbView` | Client | The two orbs, and the sound when one is captured |
+| `Client/Effects` | Client | The pictures of the bomb blast, the Strobe's flash, a captured orb and an elimination, and loading the effect shapes early |
+| `Client/Eliminations` | Client | Hides an eliminated body and shows it breaking up |
+| `Client/FieldView` | Client | The ice plates and white border of Coolant, and the felt of Mute |
+| `Client/ThrownView` | Client | The thrown Strobe, Pulse, Jolt and Playback |
+| `Client/WallView` | Client | The Barrier with its three steps of damage, and the Firewall |
+| `Client/WireView` | Client | Tripwires |
+| `Client/LoopView` | Client | The tape of Undo, the return and the air of Kick |
+| `Client/BannerView` | Client | The signs of Pop-up and the dome of Incognito |
+| `Client/ByteView` | Client | The mice and the speakers of Byte, and the fake sounds |
+| `Client/BranchView` | Client | The plant and the cables of Branch, and the green edge of Safe Mode |
+| `Client/WaveView` | Client | The wave of Packet Loss |
+| `Client/Marks` | Client | The marks of Pulse, Tripwire and the mice on the screen |
+| `Client/ViewShake` | Client | The shaking view of Jolt |
+| `Client/Shapes` | Client | Simple shapes that several of these views use |
 | `Client/StandardSounds` | Client | Turns off the sounds Roblox gives every character |
 | `Client/Sounds` | Client | Plays sounds at a place or in our own ears, with distance, walls and the volume setting |
 | `Client/AbilitySounds` | Client | Decides when the sounds of abilities play |
 | `Client/MoveSounds` | Client | Decides when someone takes a step or lands |
 | `Client/GunSounds` | Client | Decides when the sounds of weapons, reloading and hits play |
+| `Client/MatchSounds` | Client | Decides when the sounds of the bomb and the rounds play |
+| `Client/UseSounds` | Client | The sound of everyone who is planting, defusing or capturing an orb |
 | `Client/BuyMenu` | Client | Buy menu |
 | `Client/Settings` | Client | Our own settings, for the rest of the client to read |
 | `Client/SettingsMenu` | Client | Settings menu |
@@ -117,7 +147,15 @@ Your own character is predicted, but other players are drawn slightly in the pas
 3. When a shot fires, the server subtracts that time from its own. The difference is the shooter's **view lag**. It rewinds every target by that much and tests the ray against those poses.
 4. The rewind is capped at 400 ms, so a very laggy player can't hit people far in the past.
 
-**Why we draw other players ourselves:** the engine draws some moving characters smoothed and others not, even on the same screen, and doesn't say which moment it shows. Shots at a smoothed runner could miss because of that. New state also arrives in bursts, about 25 times per second in our tests, so characters without smoothing moved in small jumps. `Client/PlayerView` sets the position of each root every frame. When a player is eliminated, the engine takes over again and the body falls.
+**Why we draw other players ourselves:** the engine draws some moving characters smoothed and others not, even on the same screen, and doesn't say which moment it shows. Shots at a smoothed runner could miss because of that. New state also arrives in bursts, about 25 times per second in our tests, so characters without smoothing moved in small jumps. `Client/PlayerView` sets the position of each root every frame. When a player is eliminated, the body stops and breaks up.
+
+**Eliminations:** every client sees the `Health` of a root reach 0, and `Client/Eliminations` hides that body and lets `Client/Effects` show it breaking up, from the pose that client drew last. No remote is needed.
+
+- **Look:** about 29 squares that start inside the body parts, in the colors of the agent's hair, top and legs, with one in five in the accent color, and 10 glowing sparks. Everything is gone after 0.7 seconds. No skin color is used, so it never looks like gore. The colors are in `Config/Agents`, and a new agent needs them too.
+- **Your own elimination** shows 4 studs in front of you, because you would otherwise stand inside the squares.
+- **The body on the server** is anchored and has no collisions, see `stopBody` in `ShotResolver`. It blocks no players, shots or view. The Humanoid's `EvaluateStateMachine` is off for this, because the Humanoid otherwise turns the collisions back on.
+- **Practice targets** break up in their own colors, and come back when their health does.
+- **Load:** making ten at once took 14 ms on the test computer. Not measured on a real phone.
 
 **The cost:** others are shown about 60 ms later than before. The delay is `DELAY` in `Client/ViewLag`. A smaller value shows newer positions, but then movement stops for a moment when state arrives late.
 
@@ -219,6 +257,7 @@ Not built yet: shooting through thin walls.
 
 Roblox's standard character sounds are off, because they also played while walking silently. `Client/StandardSounds` does that at the start. Our own sounds replace them. See [movement-and-gun-sounds.md](movement-and-gun-sounds.md) for how they work and what was tested.
 
+- **The bomb, the menus and the rounds:** all 18 sounds are uploaded and in the game. See [match-sounds.md](match-sounds.md).
 - **Reuse:** `Client/Sounds` keeps the objects of a sound that ended and uses them again. A sound outside its range isn't started at all.
 - **Limits:** at most 24 shots of others sound at once, and an `AudioLimiter` stops many loud sounds from distorting.
 - **Remotes:** `ShotResolver` sends `WasHit` to the player who is hit, `NearMiss` to an enemy when a bullet passes within 5 studs, and `KnifeHit` to everyone. `NearMiss` also goes out for silenced guns, but only with the point where the bullet passed.
@@ -270,9 +309,9 @@ Not tested yet: ten players, recoil by feel, and two players picking up the same
 
 The models live in Studio, not in `Code/`: agents in `ServerStorage.AgentModels`, weapons in `ReplicatedStorage.WeaponModels`. [assets.md](assets.md) describes how to prepare a new one.
 
-- **Agent body:** `Spawner` clones the model named after the player's agent and makes it their character. Roblox's own animation scripts are added at that moment. An agent without a model gets the plain avatar.
+- **Agent body:** `Spawner` clones the model named after the player's agent and makes it their character. Roblox's own animation scripts are added at that moment. Every agent in `Shared/Config/Agents` needs a body: without one, the server stops with an error when it starts.
 - **Changing agent in warmup** respawns the player on the same spot with the new body.
-- **Same height for everyone:** the root stands 3.02 studs above the ground, which is what the hitboxes expect. The plain avatar stood 0.17 studs higher, so it is lowered, and its feet sink slightly into the ground.
+- **Same height for everyone:** the root stands 3.02 studs above the ground, which is what the hitboxes expect.
 - **Weapons are for show only.** They are made on each client, have no collision and never influence a hit.
 - **First person:** the arms are copies of the character's own arms, bent in code so the hands reach the weapon. Everything is drawn at 35% size close to the camera, which looks the same but keeps the barrel out of walls.
 - **Place on the screen:** the project owner chose this on 2026-12-25 with a picture from Valorant as the example. Every gun points at the crosshair and sits about twice as far to the right of it as below it, close to the camera. The muzzle is on nearly the same spot for every gun, the end of the stock is out of view, and the left forearm comes up from below. The field of view of the world stays 70 degrees. A new gun gets its `View` in `Shared/Config/WeaponModels` from its own muzzle and length in the same way.
@@ -283,11 +322,11 @@ The models live in Studio, not in `Code/`: agents in `ServerStorage.AgentModels`
 - **Cutting:** `Swing` is how far the knife moves in our own view, and `CarrySwing` in the hands of others. That one is shorter, because with the full movement the hand came 0.29 studs loose from the grip. Now it stays within 0.001.
 - **Aiming up and down:** `HeldWeapons` moves the guns of other players along with the vertical aim. Aiming down, a gun goes forward, or its stock goes through the back. Aiming up, it goes down and back, or the left hand can't reach it. The left hand also slides back over a long gun when aiming down. `AimDown` in `WeaponModels` gives a gun its own distance, which only the Shotgun has. This is only for show: hitboxes and bullets don't change.
 - **Left hand:** the palm lies about 0.1 studs below the point in `LeftHold`, so that point has to be that much above the underside of the gun. Otherwise the gun floats above the hand.
-- **Loading early:** `ViewModel` loads all weapon models when the game starts. Without that, a gun was gray for a second or two the first time.
+- **Loading early:** `ViewModel` loads all weapon models and both color palettes of the agents when the game starts. Without that, a gun or an agent was gray for a second or two the first time. The bodies are in `ServerStorage`, where a client can't find them, so the palettes are listed in the script. A new palette has to be added there.
 - **Reloading in the hands of others:** the magazine goes less far down than in first person, because the arm can't reach further.
 - **Through the scope,** our own weapon is hidden.
 
-**Temporary:** `PLAIN_HIP_HEIGHT` in `Spawner` and `MAX_THICKNESS` in `ViewModel` only matter for an agent without a model. Surge and Haze both have one. They can go once Ping and Patch have theirs too.
+The bodies of all eight agents are in `ServerStorage.AgentModels`. Only an agent in `Shared/Config/Agents` can be chosen, and all eight are since 2026-12-26.
 
 ### Poses of other players
 
@@ -295,7 +334,7 @@ The models live in Studio, not in `Code/`: agents in `ServerStorage.AgentModels`
 
 - **Legs:** `IKControl` places both feet: a kneeling pose when crouching still, small steps when crouch-walking, and tucked feet in the air.
 - **Jumping:** Roblox's jump and fall animations throw the body up to a stud away from the player's position. `Spawner` replaces them with the idle animation, and the air pose is added in code.
-- **Joint limits:** a Roblox body has joint limits for when it falls over, and `IKControl` obeys them. With those limits the legs can't fold and the hands miss the weapon by up to 0.3 studs, so they are off while a player is alive and back on when eliminated.
+- **Joint limits:** a Roblox body has joint limits for when it falls over, and `IKControl` obeys them. With those limits the legs can't fold and the hands miss the weapon by up to 0.3 studs, so they are off. An eliminated body never falls over, so they are not needed.
 - **Speed:** the steps use the measured movement of the body. `AssemblyLinearVelocity` read 0 for a moving player in our test.
 - **Aiming:** the neck does most of the vertical turning, and the body leans a little.
 
@@ -311,7 +350,7 @@ These are about the first guns. For the guns the game has now, see [the eight ne
 
 Tested alone in warmup, then with a real server and three real clients, without added lag.
 
-- Surge runs, jumps, idles, dashes and falls over when eliminated. A first test of running and jumping had no rollbacks. In the test with three clients, a dash and a jump by a player who had just been hit gave one rollback. Its cause was not looked into.
+- Surge runs, jumps, idles and dashes. A first test of running and jumping had no rollbacks. In the test with three clients, a dash and a jump by a player who had just been hit gave one rollback. Its cause was not looked into.
 - Other players hold the Vector with both hands while standing, running and aiming 35 degrees up.
 - Firing, reloading, dropping and picking up the Vector worked in first person.
 - A spectator saw the weapon and arms of the player they watched.
@@ -340,9 +379,16 @@ Not tested yet: added lag, ten players, aiming down, and a reload seen on anothe
 
 Values are in `Shared/Config/Agents` (charges, prices, points) and `Shared/Config/AbilityConfig` (behavior). Speeds, ranges, sizes and times that are not in [game-design.md](game-design.md) are first guesses.
 
-- **Choosing:** N opens the agent menu during warmup. The choice locks when the first round starts. Without a choice, a player is Surge. A player who joins mid-match can choose until their first spawn.
+- **Choosing:** N opens the agent menu during warmup. The choice locks when the first round starts. A player who joins mid-match can choose until their first spawn.
+- **Each agent once per team:** `Shared/Match/AgentPicks` tells who has an agent, and both `Server/Agents` and the agent menu use it. The server decides, so of two choices at the same moment the first one counts.
+  - A player keeps an agent once they chose it (`AgentChosen`) or the match started (`AgentLocked`). Without a choice, a player has the first free agent in `AgentOrder` of `AbilityConfig`. The first four of those have different roles.
+  - When a teammate chooses that agent, the player gets the first free one, with its body, and a message for 5 seconds.
+  - `Match` calls `Agents.JoinTeam` when someone gets a team or is moved to the other one. Whoever chose the agent in that team first keeps it.
+  - Choices stay for the next match, until the player chooses again.
+- **Tested on 2026-12-26** with three clients: choosing an agent that is free, taken or not chosen yet by a teammate, the same agent in both teams, two choices in one frame, changing teams in all four combinations, choosing while eliminated, during a round and in the next warmup, and an agent of someone who left. No team had an agent twice, every body that the game gave fitted, and there were no script errors.
+- **Not tested:** a full team of five, and someone who joins during a match.
 - **Keys:** C is the basic, Q the signature and X the Overclock. Abilities can't be used during the buy phase or while planting or defusing.
-- **Confirmation phase:** Strobe, Vapor, Coolant and Blackout are taken in hand first. See [Confirmation phase](#confirmation-phase).
+- **Confirmation phase:** every ability except Dash, Redline, Refresh and Safe Mode is taken in hand first. See [Confirmation phase](#confirmation-phase).
 - **Predicted:** taking an ability in hand, putting it away, spending a charge, Dash and Redline. **Decided by the server:** everything others can see, such as smoke, fields and flashes. The player who uses those sees them one round trip late.
 - **Dash** sets the character's speed directly for 0.22 seconds and covers about 15 studs. It then drops to running speed, so nobody slides past cover.
 - **Strobe** bounces and goes off after 1.1 seconds. It blinds for 2.2 seconds within 60 degrees of the view, and for 0.9 seconds up to 90 degrees. Walls and smoke block it, and it also blinds the thrower.
@@ -359,15 +405,96 @@ Values are in `Shared/Config/Agents` (charges, prices, points) and `Shared/Confi
 
 - **Coolant's look:** the server makes one invisible part per field, and `Client/FieldView` builds the picture on every client: 61 whole plates, 24 smaller ones along the rim and 24 border pieces. The border lies at exactly the 12 studs in which players are slowed. The plates spread out during the half second before the slowing starts and shrink away in 0.25 seconds after it ends.
 - **Coolant on other heights:** the game slows players whose feet are at most 2 studs above or 8 studs below the center of the field. Every piece lies on the ground below it, within those heights, so a lower floor or a ramp shows ice too.
-- **Strobe's look:** the server moves an invisible part, and `Client/StrobeView` lets a tumbling canister follow it smoothly, 3 to 4 studs behind at full speed. It has caught up by the time it lies still. Where the Strobe goes off, `Client/Effects` shows a glowing burst with 14 sparks for half a second. A Strobe removed by a new round doesn't flash.
+- **Strobe's look:** the server moves an invisible part, and `Client/ThrownView` lets a tumbling canister follow it smoothly, 3 to 4 studs behind at full speed. It has caught up by the time it lies still. Where the Strobe goes off, `Client/Effects` shows a glowing burst with 14 sparks for half a second. A Strobe removed by a new round doesn't flash.
 
 - **Ability sounds:** all 22 are uploaded and in the game. See [ability-sounds.md](ability-sounds.md) for how they work and what was tested. `SoundService.DefaultListenerLocation` has to be `None` in the place, or Roblox adds a second listener that ignores the volume setting. Overclocked needs that too before a release.
 
 Not built yet: a glow for the player's own Redline.
 
+### Ping and Patch
+
+Built and tested on 2026-12-25. What the abilities do is in [agent-ping.md](agent-ping.md) and [agent-patch.md](agent-patch.md).
+
+- **Parts in the world** are in two folders: `workspace.AbilityZones` for areas and walls, and `workspace.AbilityObjects` for things that are thrown or attached. A new round clears both. The wires of a Patch who is eliminated or leaves disappear.
+- **Things that can be shot** have the attribute `Health`. `EnemiesOnly` holds the `UserId` of the owner, and only enemies of that player can damage them. A Barrier takes damage from both teams.
+- **Marks** go only to the players of the team that made them (remote `Marked`), so other clients never learn about them. `Client/Marks` draws them on the screen, because labels that show through walls did not appear in tests. The marked player gets a message through the remote `Affected`.
+- **Pulse** needs a free line to the chest or head of an enemy. Walls, smoke and void walls block it. If the scanner lies next to a cloud, the cloud hides everyone behind it.
+- **Jolt** measures from 2 studs above the charge, so a curb doesn't shield anyone. A ledge of 4 studs does.
+- **Slowing and silencing** are times on the `Humanoid` (`JoltEndsAt`, `SilencedEndsAt`), so the player's own computer and the server use the same values.
+- **Packet Loss** is worked out from the time that has passed. Clients draw the wave from the same numbers.
+- **Barrier** is refused against a player, on the bomb and in the starting areas in `MapConfig.StartAreas`. The charge stays, and the player sees "Not possible here".
+- **Firewall** blocks nothing by itself. `Zones.BulletStop` calculates where a bullet crosses it, and `Server/ShotResolver` ends the shot there. The bayonet goes through.
+- **Pulse comes back** 40 seconds after use: `RegainTime` in `Agents` and `SignatureBackAt` on the character.
+- **Objects:** `Code/Tools/build_ability_objects.luau` makes the six objects in the hand and the thrown Pulse and Jolt, 1.6 times as large, from the uploaded models in `ServerStorage`. The Blender session measured how they are held: `inHand` in `Config/WeaponModels`. A scanner on a wall has its center 0.21 studs from it (`STICK_OUT` in `AbilityAim`), half its depth, so its back lies on the wall.
+- **Standing Barrier:** `Client/WallView` builds it from `ReplicatedStorage.EffectModels.Barrier`: four panels, each `Whole`, `Damaged` and `Broken`. In 1 second the folded wall appears (until 0.32 s) and opens in two pulls (0.64 and 0.97 s), on the blows of its sound. It starts with every panel turned 60 degrees, because the band cuts into the next panel when it is folded further. It becomes solid at the moment it is flat. The steps change below two thirds and one third of its health. A dark core inside the panels blocks sight for a player whose game has not loaded them yet.
+- **Depth:** Barriers and Firewalls go 2 studs into the floor (`SINK` in `AbilityAim`), because 1 stud left an opening on the ramp into the Basin. The model has the same depth, so change both together. An opening of at most 1 stud wide is left when a Barrier hangs diagonally over a corner of the Basin. It leads into a corner half a stud deep, so nobody can use it.
+- **Sounds:** 12 files, in the game since 2026-12-26. See [ability-sounds.md](ability-sounds.md#ping-and-patch).
+
+Tested with a real server and three real clients:
+
+- **Pulse:** scans once, marks for the whole team, warns the enemy, can be shot, and comes back after 40 seconds. Through smoke it sees nobody.
+- **Jolt:** half speed for 1.5 seconds for an enemy, a teammate and Ping herself. The view leans up to 2 degrees and the aim doesn't move. With "Shaking view" off it doesn't lean, and the slowing stays.
+- **Packet Loss:** 8 seconds without abilities for the enemy and not for the teammate, no lost charge, and an enemy wire that sleeps.
+- **Tripwire:** marks and slows to 60%, can be jumped over, and only enemies can break it.
+- **Barrier:** breaks after 13 shots with the AK47 or ten hits with the bayonet, and can't be climbed.
+- **Firewall:** stops bullets from both sides and lets players and a Jolt through.
+- **Around it:** nothing works in the buy phase, a new round clears everything, and the abilities of Surge and Haze still work.
+- **Not tested:** added ping, ten players, the bomb going through a Firewall, refusing a Barrier on the bomb, and spectating someone with these abilities.
+
+### Loop and Banner
+
+Built and tested on 2026-12-26. What the abilities do is in [agent-loop.md](agent-loop.md) and [agent-banner.md](agent-banner.md).
+
+- **Undo** is part of the simulation (`Simulation/Abilities`), so Loop's own computer predicts the jump and the server makes the same one. `UndoAt`, `UndoEndsAt` and `UndoReturnAt` are on the `Humanoid`. `Server/Tapes` only keeps the part that enemies can shoot.
+- **Kick** is decided by the server. It sets `PushVelocity` and `PushEndsAt` on whoever it reaches, and `Simulation/Movement` moves them. A speed of 42 for 0.3 seconds gives 11.6 or 12.3 studs, depending on the step it starts on. The area is 4 studs wide at Loop and 20 at the end, needs a free line, and turns thrown abilities around.
+- **Refresh** is `RefreshEndsAt`. `Server/Agents` gives the health and the magazine at each elimination, and sets `RefreshedAt`, so clients play the sound even if his health was already full.
+- **Glow:** `Colors.Glow` in `Config/Agents` replaces the accent as the glow of the body. Loop needs it, because his dark accent didn't show.
+- **Pop-up and Incognito** stop sight through `Zones`, like the other smoke, so outlines, spotting, Strobe and Pulse follow by themselves. The server's part is invisible and `Client/BannerView` draws it. The cross is its own part with 1 health. When it breaks, the sign goes with it. `AbilityAim.Cross` chooses its place with raycasts, for the server and the projection alike: the first of 7 × 5 spots, from the top right, with 3 studs of room on both sides, or else the one with the most room. The server puts the place in the attribute `Cross` of the sign. If there is no room anywhere, the sign can't be placed.
+- **Mute** works in `Client/Sounds`: a sound that is made on the felt (`Zones.IsMuted`) gets volume 0. Sounds with `NeverMuted` in `SoundConfig` (the bomb, Mute itself and Incognito), sounds that go through walls and menu sounds are left out.
+- **Projections:** the strips of Kick follow the floor, and stay flat on the lower floor at a ledge. From inside the future dome, a ball can't be seen, so `AbilityPreview` shows the dome itself then, from `BannerView.Dome`.
+- **Objects:** `Code/Tools/build_ability_objects.luau` makes them from the uploaded models. The sign, the dome and the felt always show in full detail (`RenderFidelity.Precise`), because they hide players.
+- **Hidden core:** a plain plate inside the sign and a ball just inside the dome block sight for a player whose game hasn't loaded the models yet, and for a camera inside the wall of the dome. A ball only shows from the outside, so players in the dome don't notice it.
+
+Tested with a real server and three real clients:
+
+- **Undo:** one jump on the screens of Loop and an enemy, the first shot 0.48 seconds after it, the tape gone after 8 seconds, broken by an enemy and by a Barrier, not by a teammate. Planting, Packet Loss and someone on the tape work as described.
+- **Kick:** enemies and teammates move, not behind a wall, not behind Loop and not past 15 studs. It turned back three Jolts and a Pulse, and stopped a planter.
+- **Refresh:** from 30 to 80 health with one elimination, shield unchanged, a full magazine.
+- **Pop-up:** hides from both sides, bullets and players go through, and the cross closes it.
+- **Mute:** steps, shots, reloads and defusing on the felt were silent for the player and an enemy. Planting, the beep of the bomb and a shot from beside it were heard.
+- **Incognito:** hides between inside and outside, not between two players inside. A Strobe outside it blinds nobody inside. 47 frames per second with it and 46 without, with five Studio windows on one computer.
+- **Around it:** a new round clears everything, a spectating teammate sees the hand and the projection of Kick, and there were no script errors.
+- **Not tested:** added ping, ten players, two eliminations earning back Undo (it uses the same rule as Dash), and a Pulse against a dome.
+
+### Byte and Branch
+
+Built and tested on 2026-12-26. What the abilities do is in [agent-byte.md](agent-byte.md) and [agent-branch.md](agent-branch.md).
+
+- **Mice** move on the server with `Combat/Driving`, in steps of 2 studs along the floor. They climb edges up to 1.2 studs, roll off ledges, and stop at a wall, a Barrier or where the floor ends. The projection uses the same steps, so its line is the real path. It costs at most 0.5 ms per frame, on this PC.
+- **Finding someone:** the closest enemy within 8 studs, without a wall or smoke in between. A mouse of Multitask then turns towards that enemy for at most 2.5 seconds, and holds on at the feet. While it holds on, nobody can shoot it.
+- **Playback** remembers the weapon in `Weapon` when the speaker is thrown. The server only sends a seed, and every client makes the same series of sounds from it, with the functions that also play real shots and steps. They start when a client first sees the speaker. Before that, the first two shots came at the same moment, which gave the fake away.
+- **Tangle and Multitask** set `HeldEndsAt` and `GrabbedEndsAt` on the `Humanoid`. `Simulation/Movement` reads them, so the player's own computer predicts it too.
+- **Recovery** gives one health at a time to every hurt teammate in the circle whom the plant can see, until its 60 are gone. The ring gets shorter with what is left.
+- **Safe Mode** is `ExtraShield` and `ExtraEndsAt` on the `Humanoid`. `Server/ShotResolver` takes damage from it first. The health text shows it as `+50`.
+- **Models:** `Code/Tools/build_ability_objects.luau` makes them from the uploaded files. The key of a driving mouse turns with the distance it covers, 1.6 times per second at full speed. `Client/ByteView` does that.
+- **Cable:** 52 straight pieces and a plug at the outer end, laid by `BranchView.LayCable`. A piece is as long as the distance between its two points plus the full width of the cable, so its round ends lie on those of the next piece and no bend is open. One in six has leaves. The projection uses the same pieces, so its joints are a little brighter where two of them overlap.
+- **Sounds:** `Client/ByteView` and `Client/BranchView` play those of the objects, `Client/ThrownView` that of a landing speaker, and `Client/AbilitySounds` those of Multitask and Safe Mode. The server marks these two with a zone that lasts half a second (`addMoment` in `Server/AbilityEffects`), as it does for Kick. The attribute `Ability` on a mouse tells whether it belongs to Multitask. The speaker still borrows the sounds of the Strobe while it flies.
+- **Broken or cleared away:** `MatchState.IsClearing` tells whether objects disappear because a new round or warmup starts. The code of all agents asks it before it plays a breaking or closing sound. Only looking for the buy phase was not enough: on a client, objects often disappear just before the phase changes. The server therefore also publishes `PhaseStartedAt`. In six new rounds and one new warmup with three clients, that happened 36 times and nothing sounded. Shooting a speaker and a cable during a round still did.
+
+Tested with a real server and three real clients:
+
+- **Mouse:** stopped 7.8 studs from an enemy. Both teammates got the mark for 2 seconds, the enemy only a message. A shot breaks it. A Barrier stopped it, and it didn't find the enemy behind that.
+- **Multitask:** five mice, one of which held a running enemy: 10 studs per second instead of 16, for 3 seconds. An enemy on a crate was not caught.
+- **Playback:** shots of the AK47 and footsteps, at the same place for everyone. Only teammates saw the sign. An enemy shot it.
+- **Recovery:** two hurt players got 60 health together in 3 seconds, an enemy beside it nothing. A teammate's shots did nothing, and three of an enemy's AK47 broke it.
+- **Tangle:** a teammate walked over it. An enemy was held for 2 seconds, also when pressing jump. A shot or the elimination of Branch removes it. An enemy sees it fully from 15 studs from its edge, and not at all from 19.
+- **Safe Mode:** Branch and a teammate got 50, the enemy nothing. Three hits of 40 took the 50 first, then 25 shield, then 45 health.
+- **Around it:** charges, prices and points in a real round, and a new round clears everything. No script errors.
+- **Not tested:** added ping, ten players, a Kick against a thrown speaker, Packet Loss against these abilities, Tangle next to a Tripwire, and Safe Mode with a full team.
+
 ### Confirmation phase
 
-`Aim` in `Shared/Config/Agents` decides whether an ability has this phase: `Throw` (Strobe), `Place` (Vapor, Coolant, Blackout) or nothing (Dash, Redline).
+`Aim` in `Shared/Config/Agents` decides whether an ability has this phase: `Throw` (Strobe, Pulse, Jolt, Playback), `Place` (Vapor, Coolant, Blackout, Tripwire, Barrier, Firewall, Packet Loss, Undo, Kick, Pop-up, Mute, Incognito, Mouse, Multitask, Recovery, Tangle) or nothing (Dash, Redline, Refresh, Safe Mode). `Verb` changes the word on the fire button, such as "kick" instead of "place".
 
 - **In hand:** the ability key puts the slot in the attribute `Readied` on the `Humanoid`, and a reload stops. `Simulation/Gunplay` does nothing while it is set. The gun underneath stays the held weapon, so running speed doesn't change.
 - **Confirming:** the fire button uses the ability and spends the charge. Taking it in hand lasts 0.2 seconds (`DrawTime`). A click before that is remembered in `Confirmed` and counts as soon as the time is over.
@@ -459,6 +586,34 @@ Tested on 2026-12-24 with two and three players: all three menus with the mouse,
 
 **Other devices:** `Style.Screen` makes every screen with the right size and safe area for the device, and `Controls.Hint` puts the right button in a text. How each device plays, the rules and the tests are in [devices.md](devices.md).
 
+### Elimination feed and scoreboard
+
+`Server/Scores` counts. The numbers are the attributes `Eliminations`, `Deaths` and `Assists` on each Player, and `InRound` says who is still in the round. Clients can't see that for themselves, because they don't receive characters far away. Everything goes back to 0 in warmup, and nothing counts there.
+
+- **Assist:** at least 40 damage (`AssistDamage` in `MatchConfig`) to someone whom a teammate then eliminates in the same round. Flashes, smoke and slowing don't count.
+- **Without an attacker,** such as the bomb or a reset, only the death counts. `Match` sees that someone is out in the same step as the shot, maybe before the shot is reported, so `Scores` waits one step before it says nobody did it.
+- **Feed:** the attacker, `+1` for an assist, the weapon, a target for a hit on the head, and who was eliminated. Each line stays 6 seconds, five at most, or three on a low screen. Lines with you in them have a white border.
+- **Weapon pictures** are made in the client from the models in `ReplicatedStorage.WeaponModels`, as a white shape in a `ViewportFrame`. A new weapon gets one by itself, without an upload.
+- **Scoreboard:** a keyboard shows it while **Tab** is held, and the player keeps walking and shooting. Other devices open it with their menu button, which goes straight there while the shop and agent menu are closed. A controller can keep walking. It opens by itself 2.5 seconds after the end of a match.
+- **Credits** are only shown for your own team.
+- **The player list of Roblox is off,** because it uses Tab and the same corner.
+
+Tested on 2026-12-25 with three players: a shot, a hit on the head, the knife, an assist, the bomb, a reset, someone leaving, shooting while holding Tab, the end of a match and the return to warmup. Ten rows were only checked with copied rows, not with ten players.
+
+### Minimap
+
+`Client/Minimap` draws the whole map from the floors and the cover in `Config/MapPlan`, which are copied from the plan in `Docs/maps`. So a new map needs no picture and no upload. The builder of the map stops with an error if the two differ.
+
+- **Direction:** the start of your own team is always at the bottom. The map turns around when the teams swap sides, and never turns while you walk.
+- **Players:** you are white, teammates are ally blue, both with a point that shows where they look. While you spectate, white is the player you watch.
+- **Enemies** are a diamond in the chosen enemy color, so it doesn't depend on the color alone.
+- **Who sees an enemy:** `Server/Spotting` checks ten times per second. An enemy counts while a living player has them on screen, no wall, smoke or void wall is in between, and the player isn't blinded. It uses the real shape of the screen and the zoom of the scope. Only the team that sees them is told, and all of that team. A diamond stays one second after the last sight and fades.
+- **Bomb:** orange. Attackers see who carries it and where it was dropped. Defenders see it once it is planted, as with the marker in the view.
+- **Not shown:** during the end of a match, and in warmup on touch and on low screens, where the text about the menus needs the room.
+- **Known limit:** the client still receives the positions of all enemies, so this doesn't stop cheats that read them.
+
+Tested on 2026-12-25 with three players: a wall, turning away, smoke, blinding, a teammate on the other side of the map, planting, a dropped bomb, spectating, swapping sides and someone leaving. The 200 lines of sight that ten players would need at most take about 0.5 ms on this computer.
+
 ### Settings
 
 **P** opens the settings menu, at any moment of a match and also while spectating. Other devices reach it through their menu button. Changes work at once.
@@ -472,7 +627,7 @@ Tested on 2026-12-24 with two and three players: all three menus with the mouse,
 - **Saving:** in the data store `PlayerSettings`, under `User_<user id>`, when a player leaves or the server closes. Only changed settings are written, so a failed load never overwrites saved ones.
 - **In Studio** saving needs **Enable Studio Access to API Services** (File > Experience Settings > Security). The owner turned it on for Overclocked DEV on 2026-12-24. Leave it off for Overclocked, because tests in Studio would then change the data of real players. The published game does not need it. Without it, nothing is saved in Studio, and the output shows "Could not load settings", which is harmless.
 - **Before release:** register the template `User_{UserId}` for this data store in Creator Hub, so Roblox can delete a player's data on request.
-- **One menu at a time:** the agent, buy and settings menus share a place on the screen. While one is open, clicks beside its buttons do nothing. Without that, they fire the weapon.
+- **One menu at a time:** the agent, buy, score and settings menus share a place on the screen. While one is open, clicks beside its buttons do nothing. Without that, they fire the weapon.
 
 Tested on 2026-12-24, alone and with four players: choosing with a real click, switching between the three menus, holding fire while opening a menu, a round, spectating, and that one player's choice doesn't change what another sees. Loading and saving were tested in Studio with the real data store of Overclocked DEV: yellow was saved on leaving, came back on the next visit, and changing it to red was saved too. That was one player and one server at a time.
 
@@ -712,7 +867,7 @@ The bomb's state is part of `Workspace.Match`: `BombState`, `BombHolder`, `BombP
 - **Tested on 2026-12-25** with two players: the light follows the timer to within 0.1 seconds, and planting, defusing (7.1 seconds), dropping and the blast work as before.
 
 - **With the real model,** three players on 2026-12-25: clear on both sites, in sun and shade, with the light on and off, and from 29 studs.
-- **Known:** the body of an eliminated carrier falls onto the dropped bomb and hides part of it. Attackers still have the marker, defenders don't.
+- **A dropped bomb is fully visible,** because the body of an eliminated carrier disappears.
 
 ## Orbs
 

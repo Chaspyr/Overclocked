@@ -146,6 +146,74 @@ An agent has Roblox's R15 skeleton. Read `Blender/tools/oc/rig.py` too, and `fig
 
 You get two exports: `<name>.fbx` with the skeleton and `<name>.glb` without it.
 
+#### The agents from Ping on
+
+Ping, Patch, Loop, Banner, Byte and Branch. "Rules for all six agents" in `Blender/requests/018-ping-patch.md` counts for each of them, so read it in full besides your own section, and also `Docs/agent-<name>.md` with its sketch. Then look at the sheets of `surge` and `haze`, which are the standard, and at `Blender/models/agents/preview_agents.png`.
+
+- **Settings that are the same for all six:** `palette="agent"`, `holds="ak47"`, `like="surge"`, `head_turn=40`, `grip=(0.705, -0.03, 2.165)`, `size=(2, 1.2, 5.15)`, `max_triangles=10000`, and `ROOT` to `ANKLE` from `haze.py`.
+- **The agent palette** (`AGENT` in `Blender/tools/oc/palette.py`) has all the colors of the six, and nothing else. Every accent has a tone " Dark", so use it for the shaded side, folds and the underside. Branch has " Light" too.
+- **Largest sizes,** as `limits=`. Label the gear on the back `"back"`, and everything of a collar, scarf or strap that reaches behind the torso `"collar"`:
+
+  | Limit | Parts | Setting |
+  |---|---|---|
+  | Head with everything on it | Head | `width=1.2, depth=1.25, high=5.15` |
+  | Torso without arms and back gear | UpperTorso, LowerTorso | `width=1.5, depth=1.05, without=("back", "collar")` |
+  | Torso with collar and straps | UpperTorso, LowerTorso | `width=1.5, depth=1.15, without=("back",)` |
+  | Back gear | UpperTorso | `width=0.9, back=0.555, only=("back",)`. Another width only when your section gives one |
+  | Hips and both legs | LowerTorso and the six parts of the legs | `width=1.35, depth=1.05` |
+  | Whole body | all 15 | `width=2.0` |
+
+- **Hands:** take `hand_of()` from `haze.py` and change only the color. Every gun and the bayonet fit those hands, so shape, size and place stay the same.
+- **The face gets the most care and the most triangles.** `face_surface()` in `haze.py` and the face in `surge.py` show how one closed surface with eye sockets, lids and lips is made. Take the technique, then give this person their own numbers for the shape of skull, brow, eyes, nose, cheeks, lips, jaw and chin. Next to Surge and Haze it must be a different person, not the same head in another color.
+- **Plan the triangles before you build:** about 3,600 to 3,950 for the head, 1,650 to 1,750 for the torso, 850 to 1,050 for each arm, 850 to 1,100 for each leg.
+- **Plan the accent before you build.** Haze ended at 7% because the accent was only on narrow bands. Give the parts the request names enough surface for 10 to 15%.
+- **Closeups,** at least: both hands, the left forearm and hand as in first person (copy that one from `haze.py`), the chest, the back, the belt on both sides, the hair or headwear from behind and above, both ears, the shoes from the front and from behind. Add one for each thing with "must have".
+- **The `held` sheet** shows the agent with the AK47 as the game places it. The gear on the chest, belt and forearm must stay clear of the gun and of the arms.
+- **Behind and at 100 studs,** the head and back alone must say who it is. Look at the outline from behind on the `scale` sheet, and make a shape bigger when it disappears there.
+- **Known pitfalls:** cloth or hair in two dark tones next to each other needs a step in shape. A headband, cap or scarf needs to lie on the hair along its whole length, without a gap. Straps lie on the cloth over their whole length, also over the shoulder. Pockets, badges and patches follow the surface: `sheet()` in `haze.py` does that.
+- **What went wrong with Ping and Patch at first,** so check these from round one:
+  - **Straps** that run straight from point to point sink into the cloth at the shoulder, and look broken. Put a path point on every edge of the cloth they cross, and make a closeup of the shoulder from behind and above. No check notices it.
+  - **Shoulders:** the shoulder of the torso runs into the top of the sleeve, as with Haze. Otherwise there is a notch, and the sleeves look like separate balls.
+  - **Stitches, diamonds, splashes and other flat decoration** stand out 0.012 to 0.015 and are sunk in for the rest. Thicker ones look like teeth in the outline and in first person.
+  - **Brows** follow the skin to the temple. Straight ones stick out like a visor from the side.
+  - **Hats and bands:** keep a band low. A tall one makes a different hat of it.
+  - **Accent:** plan 11 to 13%. The report rounds, and 9.6% is not enough.
+  - **The black outline from behind** only shows what sticks out past the torso, neck and arms. The sheet `outline` has no view from behind: use the front one, which is its mirror image.
+- **What went wrong with Loop and Banner at first:**
+  - **Accent at any price:** Banner reached 11% with splashes over half of her trousers, and looked like she wore camouflage. The sketch goes before the number. Make the named parts as large as still looks right, never color whole pieces of clothing for it, and report the exact share when it ends below 10%.
+  - **Waist:** the torso tapers gently. Not narrower than about 0.42 on each side, or large gaps open beside the arms.
+  - **Skin through the hair:** give the skull the dark hair color everywhere below the hair.
+  - **Freckles, spots and marks** on the skin: a tone of the skin, 0.01 out, uneven in size and place.
+  - **Stripes and edges that cross a joint** must line up in the bent pose too.
+  - **Long thin things in the hair** lie against it. Standing up they look like an antenna.
+- **Your own scratch folder:** builders work at the same time. Put loose files only in a folder with the name of your agent, and never run the script of another agent. One run takes 40 to 50 seconds.
+
+### Abilities in the hand
+
+Read `Blender/tools/oc/inhand.py`: the texts at the top, `InHand` and `search()`. `Blender/models/vapor_canister/` is the same kind of object and the standard for the amount of detail.
+
+- **Settings:** `kind="effect"`, `origin="custom"` with (0, 0, 0) in the center of the full size, `palette="agent"`, `max_triangles=900`, and `game=InHand("ping", at=, turn=, view=, also=("patch",))` with the agent of the request first. End the script with `if __name__ == "__main__": run(MODEL, build)`.
+- **The hand** of the agents can't change: a palm, a thumb, and four fingers that curl around a bar of about 0.2. Around something larger, the fingers lie half around it. So the place where the hand holds must be plain, without details that stick out.
+- **What the run measures** for both hands: nothing sinks in deeper than 0.03, nothing goes right through a finger, no air between palm and object, and no forearm in the object, also in first person. It fails otherwise. Never loosen that.
+- **Finding a hold:** you get one to start from, found with a plain block. Once your shape is right, let the tool improve it, and again after every change near the hand. It takes 1 to 4 minutes, so run it in the background, and it prints lines you can copy:
+
+  ```powershell
+  & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python-exit-code 1 --python "Blender\tools\find_hold.py" -- "Blender\models\<name>\<name>.py" near tries=30 | Select-String -CaseSensitive "^oc>|Error|^  File"
+  ```
+
+  Without `near` it looks everywhere. `prefer(at, palm, thumb)` in your script adds to the cost of a hold you don't want, for instance `return 5 * (1 - thumb.z)` for a thumb that points up. `look(front, top)` lets it turn the view as well. For a shape with a narrow middle, add the height: `+ 25 * max(abs(at.z) - 0.06, 0)`, or the hand ends up at the top.
+- **The forearm is in the way** and the palm stays off the object? The search doesn't turn the object itself. Turn `view` and `carry` by the same angle, up to about 25 degrees around the height, and search again. The game then needs that `Carry` too, so say it in your report.
+- **Sharp corners:** the search measures how deep the hand lies in the object, not how deep a corner of the object lies in the hand. The run measures both. So for something with thin panels or sharp corners, try several holds from the list, and keep corners away from the palm with `prefer`.
+- **Hollow objects:** the search also misses a finger that goes right through a thin wall, such as the rim of a pot. Search with a copy of the script in your scratch folder in which the hollow is filled, and use that hold in the real one.
+- **A cost of 0 is impossible.** Judge the hold on the sheet `game`: does it look like a hand that really holds this? Can you see what the object is from the front, from behind and in first person? Are the most important parts free?
+- **In first person** the object sits low on the right. All or nearly all of it is on the screen, and it stays at least 28% of the height of the screen away from the crosshair. The report has the numbers.
+- **The object comes from the body** of the agent. Look at it in the script and on the sheets of that agent, and keep that design. It is larger now and gets more detail.
+- **Bevels:** 0.012 to 0.025. Details stand out or sink in 0.015 to 0.04.
+- **On the ground:** `lying=1.6` shows the object on its back, 1.6 times as large, on three floors.
+- **On the floors of the map:** `floors=2.4` shows it standing on Sand, Cream and terracotta, 2.4 times as large, from the front, the side and the back, at 5, 10, 30 and 40 studs. Judge those as carefully as the hand: enemies have to find it there.
+- **A part that turns,** such as a key: `m.part("key", origin=(x, y, z))` with the origin on the line it turns around, `moves=[Move("key", turn=90, axis="Z", label="...")]` for the sheet `moving`, and `spin=("key", 0.045)` in `InHand`. The run then turns it all the way around in steps of 15 degrees, and fails when anything further than 0.045 from that line comes within 0.01 of the rest. The shaft goes into the body inside that radius, so it stays round and thinner than that.
+- **Above the open hand:** `above=0.4` is for something that floats. Then nothing may touch the hand, and the lowest point stays between 0.03 and 0.4 above the palm. There is no hold to look for: use the one you were given.
+
 ### Maps in blocks
 
 A whole map comes from its layout file in `Docs/maps`. Read the start of `Blender/tools/oc/plan.py`: `Map(...)` makes the floors, buildings, water, railings and cover exactly as in the layout, and writes the collision list. You never type a size of the layout yourself. What is left for you: colors, letters, landmarks and the places for the pictures.
@@ -169,6 +237,38 @@ Read `Blender/tools/oc/kit.py`. If there is a sheet with pieces, such as `Blende
 - **Bullets stop at the box.** So the run measures on a grid of 0.25 studs that the surface fills it. Don't loosen `out`, `dent` or `top`: change the shape.
 - **"Only a plain box" is not finished.** Within 0.5 deep and 0.25 out there is room for real relief: panels, frames, ribs, seams, bolts.
 
+### Walls that a player puts down
+
+Read `Blender/tools/oc/barrier.py`: the text at the top and the settings of `Barrier`. The game stops players and bullets with one invisible box, folds the panels out, and shows one step at a time.
+
+- **Settings:** `kind="effect"`, `origin="custom"`, `palette="agent"`, `size=(6, 0.8, 10)`, `max_triangles=2400` (this counts per step), `states=("whole", "damaged", "broken")` and `game=Barrier(folds=((x, y), ...))`. The parts are called `whole_1` to `whole_4` from −X to +X, and so on. Build everything where it stands, without an origin.
+- **The steps stand in the same place.** The run looks at each step by itself. In a closeup, `piece="damaged"` chooses the step.
+- **Every mesh must hold together by itself,** because the game turns each panel on its own. A band or hinge that crosses a seam belongs to one panel, or is cut at the seam.
+- **What the run measures** on the export, per step: the whole rectangle is filled, no line of sight passes, nothing sticks out of the box, the surface lies at most 0.15 inside the front and back except in grooves of at most 0.3 wide, the share of the accent, and whether both sides are the same. It fails otherwise. Never loosen that: change the shape.
+- **The outline stays the same in every step,** also seen at an angle. So a crack ends in a point about 0.2 before the outer edge. At the seams inside the wall it may run on.
+- **No gap between panels:** they meet flat on the seam. A chamfer along the seam is fine, because it doesn't go through.
+- **A fold line** lies on the surface of the panels, not in the middle: at a fold with y > 0 the backs come together. What stands out near that line cuts into the other panel while it folds. A little is fine, because it takes a second.
+- **Damage must show in shape and brightness.** Look at the sheet `steps` first, in the gray pictures from 50 studs. If you have to search for the difference, make it larger, not more.
+
+### Signs and domes that hide players
+
+Read `Blender/tools/oc/screens.py`: the settings and `verify` of `Sign` or `Dome`. Players judge from these where they are hidden, so the sizes are exact.
+
+- **Settings:** `kind="effect"`, `origin="custom"`, `palette="agent"` and `game=Sign()` or `game=Dome()`. The numbers of request 023 are already in there. Build everything where it stands.
+- **The sign:** everything in `m.part()`, and the cross in `m.part("cross", origin=(0, 0, 0))`. `size` in the script is the whole box with the cross, 0.5 deep. The picture is made of shallow areas that sink in: at most 0.05 deep, on both sides, with the same places in x. Never cut deeper, and leave the outer edge whole.
+- **The dome is one closed skin** with an inside and an outside that share their corners at the bottom rim. A flat panel comes closest to the middle in its own middle, so the corners of the inside lie further out than 20.0. The larger a panel, the more: half its diagonal may be about 11 degrees, with a wall of 0.2. Seams and eyes lie on or in the outside, and stay below 20.6.
+- **What the run measures** on the export: the exact size, thousands of lines of sight, also along every edge, the colors where players look, and the place of the cross or the eyes. Never loosen that: change the shape.
+- **Calm is the hardest part.** Look at the gray pictures with a player in front: do you see the player first?
+
+### Things on the ground
+
+Read `Blender/tools/oc/ground.py`: the settings and `verify` of `Standing` or `LaidCable`. Never loosen what they measure: change the shape.
+
+- **Something that stands on the map and can be shot:** `kind="effect"`, `palette="agent"`, `game=Standing()`, origin bottom center. The run measures that nothing sticks out of the box that bullets hit, and that there is no gap around its middle, from 48 directions. The sheet `game` shows it on three floors, next to its agent, and next to the plant box of Boardwalk.
+- **A cable from loose pieces:** `game=LaidCable()`, `origin="custom"`, and the parts `piece_a`, `piece_b` and `plug` next to each other, each with its origin in the center of its box, and all three in `allow_floating`. `size` in the script is the whole row. The run puts all pairs of pieces together in bends of 20, 50 and 90 degrees to both sides, also longer and shorter, and measures the outside at four heights.
+- **Round ends:** turn the cross-section of the cable around the middle of the end, in an even number of steps, so that the widest places and the tip are corners. Four steps lie at most 0.010 inside the full round, and 0.012 is allowed. The top and the sides of both pieces must be the same at the ends.
+- **Look at the gray pictures.** The accent of Branch is about as bright as the terracotta floor. Dark sides and the shadow then have to show the shape.
+
 ### Smoke clouds
 
 The game calculates with a plain sphere or box, so a smoke has limits for how far it sticks out and how deep its grooves are. They make it fair: never loosen them. Read `Blender/tools/oc/cloud.py`.
@@ -184,7 +284,7 @@ The game calculates with a plain sphere or box, so a smoke has limits for how fa
 Read `Blender/tools/oc/game.py`. Both add the sheet `game`.
 
 - **Something that is thrown:** `game=Thrown()` shows it in the air, turned in several ways, at 15 studs in front of a Sand and a Cream wall.
-- **A round field of loose pieces:** `game=Field(...)` with the numbers from the request. The run measures the pieces on the exported file, puts the border together, and shows the whole field.
+- **A round field of loose pieces:** `game=Field(...)` with the numbers from the request. `beside="coolant_field"` shows both fields next to each other, in color and in gray. The run measures the pieces on the exported file, puts the border together, and shows the whole field.
 
 ## Look
 

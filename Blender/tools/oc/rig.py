@@ -216,7 +216,7 @@ def check_scene(rig):
     return errors
 
 
-def check_file(path):
+def check_file(path, picture=palette.FILE):
     """Read the FBX itself: Blender would hide a wrong rotation or scale when it opens the file."""
     from io_scene_fbx import parse_fbx
     root, version = parse_fbx.parse(str(path))
@@ -224,8 +224,8 @@ def check_file(path):
     get = lambda node, name: next((e for e in node.elems if e.id == name), None)
     objects = get(root, b"Objects")
     inside = [c.props[0] for e in objects.elems if e.id == b"Video" and (c := get(e, b"Content")) and c.props[0]]
-    if set(inside) != {palette.FILE.read_bytes()}:
-        errors.append(f"The FBX has {len(set(inside))} pictures inside, it must be only the shared palette")
+    if set(inside) != {picture.read_bytes()}:
+        errors.append(f"The FBX has {len(set(inside))} pictures inside, it must be only {picture.name}")
     bones = {}
     for e in objects.elems:
         if e.id != b"Model":

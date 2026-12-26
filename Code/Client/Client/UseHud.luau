@@ -32,10 +32,13 @@ local UseHud = {}
 
 local message = ""
 local messageEndsAt = 0
+local messageColor = Style.Green
 
-function UseHud.Show(text: string)
+-- warning is for something bad that happened to us. seconds is for a longer text.
+function UseHud.Show(text: string, warning: boolean?, seconds: number?)
 	message = text
-	messageEndsAt = os.clock() + MESSAGE_TIME
+	messageColor = if warning then Style.White else Style.Green
+	messageEndsAt = os.clock() + (seconds or MESSAGE_TIME)
 end
 
 function UseHud.Start()
@@ -86,7 +89,7 @@ function UseHud.Start()
 		end
 		if os.clock() < messageEndsAt then
 			prompt.Text = message
-			prompt.TextColor3 = Style.Green
+			prompt.TextColor3 = messageColor
 			return
 		end
 		-- Still holding the key after it is done.

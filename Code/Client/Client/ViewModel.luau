@@ -22,8 +22,11 @@ local LOWERED = CFrame.new(0, -1.1, 0.3) * CFrame.Angles(math.rad(-35), 0, 0)
 local SWAY = 0.035 -- how far the weapon trails behind, per radian of turn per second
 local MAX_SWAY = 0.12
 local BOB = 0.025
--- TEMPORARY: arms thicker than this are made thinner, or the plain avatar of agents without a model fills the screen.
-local MAX_THICKNESS = 0.5
+-- The colors of the agents. Their bodies are in ServerStorage, so a client can't find these by itself.
+local AGENT_TEXTURES = {
+	"rbxassetid://109133199573618", -- Surge and Haze
+	"rbxassetid://120694872268959", -- every other agent
+}
 
 type Segment = { Part: BasePart, From: CFrame, To: CFrame, Length: number }
 type Arm = { Upper: Segment, Lower: Segment, Hand: BasePart, Wrist: CFrame, Hold: CFrame }
@@ -42,12 +45,7 @@ local view: View? = nil
 local motion: WeaponMotion.Motion? = nil
 local muzzle: Vector3? = nil
 
-local function slimness(part: BasePart): Vector3
-	local factor = math.min(1, MAX_THICKNESS / part.Size.X)
-	return Vector3.new(factor, 1, factor)
-end
-
-local function prepare(source: BasePart, parent: Instance, slim: Vector3?): BasePart
+local function prepare(source: BasePart, parent: Instance): BasePart
 	local part = source:Clone()
 	for _, child in part:GetChildren() do
 		if not child:IsA("SurfaceAppearance") then
@@ -60,7 +58,7 @@ local function prepare(source: BasePart, parent: Instance, slim: Vector3?): Base
 	part.CanTouch = false
 	part.CastShadow = false
 	part.LocalTransparencyModifier = 0
-	part.Size = source.Size * SCALE * (slim or Vector3.one)
+	part.Size = source.Size * SCALE
 	part.Parent = parent
 	return part
 end
@@ -68,7 +66,7 @@ end
 -- Where an attachment of an arm part sits on our copy.
 local function attachment(part: BasePart, name: string): CFrame?
 	local found = part:FindFirstChild(name)
-	return if found and found:IsA("Attachment") then CFrame.new(found.Position * slimness(part)) else nil
+	return if found and found:IsA("Attachment") then CFrame.new(found.Position) else nil
 end
 
 local function buildArm(character: Model, side: string, parent: Instance): Arm?
@@ -86,12 +84,12 @@ local function buildArm(character: Model, side: string, parent: Instance): Arm?
 		return nil
 	end
 	local function segment(part: BasePart, from: CFrame, to: CFrame): Segment
-		return { Part = prepare(part, parent, slimness(part)), From = from, To = to, Length = (to.Position - from.Position).Magnitude }
+		return { Part = prepare(part, parent), From = from, To = to, Length = (to.Position - from.Position).Magnitude }
 	end
 	return {
 		Upper = segment(upper, shoulder, elbowAbove),
 		Lower = segment(lower, elbowBelow, wristAbove),
-		Hand = prepare(hand, parent, slimness(hand)),
+		Hand = prepare(hand, parent),
 		Wrist = wristBelow,
 		Hold = hold,
 	}
@@ -255,8 +253,9 @@ function ViewModel.Muzzle(): Vector3?
 end
 
 function ViewModel.Start()
-	-- Without this, a weapon is plain gray for a moment the first time anyone holds it.
+	-- Without this, weapons and agents are plain gray for a moment the first time anyone sees them.
 	task.spawn(function()
+		ContentProvider:PreloadAsync(AGENT_TEXTURES)
 		ContentProvider:PreloadAsync({ ReplicatedStorage:WaitForChild("WeaponModels"), ReplicatedStorage:WaitForChild("AbilityModels") })
 	end)
 	-- After the camera and the spectator view have moved.

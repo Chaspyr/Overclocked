@@ -87,6 +87,7 @@ local FINISHED: { [string]: { string } } = {
 -- Cloned, so a second run in the same session doesn't get the old data.
 local data = require(ReplicatedStorage.Shared.MapBuildData:Clone())
 local MapConfig = require(ReplicatedStorage.Shared.Config.MapConfig:Clone())
+local MapPlan = require(ReplicatedStorage.Shared.Config.MapPlan:Clone())
 local plan = HttpService:JSONDecode(data.Plan)
 local boxes = HttpService:JSONDecode(data.Collision)
 local prefix = data.Model .. "_"
@@ -310,6 +311,12 @@ for name, site in plan.sites do
 		config.Center == Vector3.new((r[1] + r[3]) / 2, 0, (r[2] + r[4]) / 2) and config.Size == Vector2.new(w, d),
 		`MapConfig has other values for site {name}`
 	)
+end
+for kind, list in { Floors = plan.areas, Cover = plan.cover } do
+	assert(#MapPlan[kind] == #list, `MapPlan has another number of {kind}`)
+	for index, item in list do
+		assert(table.concat(MapPlan[kind][index], " ") == table.concat(item.rect, " "), `MapPlan has other {kind} at {index}`)
+	end
 end
 for _, orb in plan.orbs do
 	assert(MapConfig.Orbs[orb.name] == Vector3.new(orb.at[1], 0, orb.at[2]), `MapConfig has another place for orb {orb.name}`)

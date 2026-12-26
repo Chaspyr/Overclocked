@@ -8,13 +8,11 @@ local BodyShape = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 
 type Joint = { Attachment: Attachment, Rest: CFrame }
 type Leg = { Control: IKControl, Target: Attachment, Ankle: Vector3 }
-type Limit = { Joint: BallSocketConstraint, Bend: boolean, Twist: boolean }
 export type Body = {
 	Root: BasePart,
 	Joints: { [string]: Joint },
 	Legs: { [string]: Leg },
 	Instances: { Instance },
-	Limits: { Limit },
 }
 
 local BodyPose = {}
@@ -51,7 +49,6 @@ function BodyPose.New(character: Model, humanoid: Humanoid, root: BasePart): Bod
 		Joints = {},
 		Legs = {},
 		Instances = {},
-		Limits = {},
 	}
 	local joints = {
 		Hips = attachment(character, "HumanoidRootPart", "RootRigAttachment"),
@@ -73,14 +70,13 @@ function BodyPose.New(character: Model, humanoid: Humanoid, root: BasePart): Bod
 	for name, found in joints :: { [string]: Attachment } do
 		body.Joints[name] = { Attachment = found, Rest = found.CFrame }
 	end
-	-- The joints have limits for when a body falls over. IKControl obeys them too, and then the legs can't fold and the
+	-- The joints have limits for when a body falls over, which never happens here. IKControl obeys them too, and then the legs can't fold and the
 	-- hands can't reach a weapon.
 	for _, side in { "Left", "Right" } do
 		for _, name in { "UpperLeg", "LowerLeg", "Foot", "UpperArm", "LowerArm", "Hand" } do
 			local part = character:FindFirstChild(side .. name)
 			local limit = part and part:FindFirstChildOfClass("BallSocketConstraint")
 			if limit then
-				table.insert(body.Limits, { Joint = limit, Bend = limit.LimitsEnabled, Twist = limit.TwistLimitsEnabled })
 				limit.LimitsEnabled = false
 				limit.TwistLimitsEnabled = false
 			end
@@ -131,10 +127,6 @@ function BodyPose.Remove(body: Body)
 	end
 	for _, joint in body.Joints do
 		joint.Attachment.CFrame = joint.Rest
-	end
-	for _, limit in body.Limits do
-		limit.Joint.LimitsEnabled = limit.Bend
-		limit.Joint.TwistLimitsEnabled = limit.Twist
 	end
 end
 

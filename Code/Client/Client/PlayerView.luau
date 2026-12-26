@@ -32,7 +32,7 @@ local function place(root: BasePart, at: CFrame, now: number): BodyShape.State?
 	if pose == nil then
 		return nil
 	end
-	-- An eliminated player falls over, which the engine shows.
+	-- An eliminated player stays where the server stopped them, out of sight.
 	if (root:GetAttribute("Health") or 0) > 0 then
 		root.CFrame = pose.CFrame
 	end

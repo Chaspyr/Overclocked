@@ -26,7 +26,7 @@ def direction(value):
 
 
 def _color(name):
-    if name not in palette.CELLS:
+    if name not in palette.HEX:
         raise ValueError(f"Unknown color {name!r}. Known: {', '.join(palette.NAMES)}")
     return name
 

@@ -101,6 +101,10 @@ local function placeOf(player: Player, root: BasePart): Sounds.Where?
 	end
 end
 
+local function shotSound(weapon: Weapons.Weapon): string
+	return "Shot" .. weapon.Name:gsub(" ", "")
+end
+
 local function shotOf(player: Player, root: BasePart, entry: Armed, weapon: Weapons.Weapon)
 	local where = placeOf(player, root)
 	if weapon.Melee then
@@ -108,7 +112,7 @@ local function shotOf(player: Player, root: BasePart, entry: Armed, weapon: Weap
 		return
 	end
 	-- A shot stays where it was fired.
-	Sounds.PlayVersion("Shot" .. weapon.Name:gsub(" ", ""), if where then root.Position else nil)
+	Sounds.PlayVersion(shotSound(weapon), if where then root.Position else nil)
 	local after = AFTER_SHOT[WeaponModels[weapon.Name].Action]
 	if after then
 		entry.Waiting = { Sound = after.Sound, Weapon = weapon.Name, At = os.clock() + after.At / weapon.FireRate }
@@ -202,6 +206,15 @@ function GunSounds.OwnShot(shot: Gunplay.Shot)
 	local root = rootOf(player)
 	if root then
 		shotOf(player, root, entryOf(player, root), shot.Weapon)
+	end
+end
+
+-- A shot of the speaker of Byte. It has to sound exactly like one of another player.
+function GunSounds.Fake(weapon: Weapons.Weapon, position: Vector3)
+	Sounds.PlayVersion(shotSound(weapon), position)
+	local after = AFTER_SHOT[WeaponModels[weapon.Name].Action]
+	if after then
+		task.delay(after.At / weapon.FireRate, Sounds.Play, after.Sound, position)
 	end
 end
 

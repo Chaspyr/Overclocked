@@ -73,6 +73,10 @@ end
 function Gunplay.CurrentSpread(humanoid: Humanoid, root: BasePart, weapon: Weapons.Weapon, spray: number): number
 	local velocity = root.AssemblyLinearVelocity
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	-- A Jolt makes shots as inaccurate as while running, also for someone who stands still.
+	if Abilities.IsJolted(humanoid, time()) then
+		speed = math.max(speed, MovementConfig.FullSpreadSpeed)
+	end
 	local spread = Ballistics.Spread(weapon, spray, speed, humanoid.FloorMaterial == Enum.Material.Air)
 	if weapon.Scope and root:GetAttribute("Scoped") ~= true then
 		spread += weapon.Scope.HipSpread
@@ -169,7 +173,11 @@ function Gunplay.SimulatePlayer(player: Player, humanoid: Humanoid, root: BasePa
 	root:SetAttribute("Scoped", ready and weapon.Scope ~= nil and isHeld(context, "ScopeAction"))
 
 	local loaded = weapon.Melee or ammo > 0
-	local canFire = ready and loaded and now >= nextShotAt and not MatchState.IsBuying(now)
+	local canFire = ready
+		and loaded
+		and now >= nextShotAt
+		and Abilities.CanShoot(humanoid, now)
+		and not MatchState.IsBuying(now)
 
 	if canFire and (pressed or (held and weapon.Automatic)) then
 		-- Counting from the planned time, not from now, keeps the average rate exact on 60 Hz steps.

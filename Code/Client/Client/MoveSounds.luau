@@ -15,8 +15,6 @@ local Sounds = require(script.Parent:WaitForChild("Sounds"))
 local Spectator = require(script.Parent:WaitForChild("Spectator"))
 local ViewLag = require(script.Parent:WaitForChild("ViewLag"))
 
--- Studs per step.
-local STRIDE = 5.5
 -- Faster than this over the ground is running. The slowest gun runs at 14.
 local RUNNING = MovementConfig.WalkSpeed + 2
 -- A Dash has its own sound.
@@ -47,6 +45,9 @@ type Moving = {
 }
 
 local MoveSounds = {}
+
+-- Studs per step.
+MoveSounds.Stride = 5.5
 
 local moving: { [Player]: Moving } = {}
 local groundParams: RaycastParams
@@ -94,8 +95,8 @@ local function updatePlayer(player: Player, entry: Moving, humanoid: Humanoid, d
 		return
 	end
 	entry.Travelled += distance
-	if entry.Travelled >= STRIDE then
-		entry.Travelled %= STRIDE
+	if entry.Travelled >= MoveSounds.Stride then
+		entry.Travelled %= MoveSounds.Stride
 		play(player, "Step", feet)
 	end
 end
@@ -124,6 +125,11 @@ local function update(deltaTime: number)
 		end
 		updatePlayer(player, entry, humanoid, math.max(deltaTime, 1e-3))
 	end
+end
+
+-- A step of the speaker of Byte. It has to sound exactly like one of another player.
+function MoveSounds.Fake(feet: Vector3)
+	Sounds.PlayVersion("Step", feet + Vector3.new(0, ABOVE_GROUND, 0))
 end
 
 function MoveSounds.Start()

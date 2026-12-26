@@ -3,6 +3,7 @@
 -- We hear from the camera, so a spectator hears what the watched player hears. Everything goes through one volume.
 -- Buildings and high cover muffle sounds, which still come from their real place. Roblox can do this itself, but it
 -- bends sound around corners with almost no loss, and lets us hear it from the corner.
+-- What happens on the felt of a Mute is silent for everyone, also for whoever does it.
 -- The objects of a sound that ended are kept and used again, because a fight plays many short sounds.
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -12,6 +13,7 @@ local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local SoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("SoundConfig"))
+local Zones = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Combat"):WaitForChild("Zones"))
 local Settings = require(script.Parent:WaitForChild("Settings"))
 
 -- Up to this many studs, or a quarter of the range if that is less, a sound has its full volume.
@@ -60,6 +62,7 @@ export type Playing = {
 	Config: SoundConfig.Sound,
 	Nodes: Nodes,
 	Muffled: number, -- from 0 to 1
+	Audible: number, -- from 0 on the felt of a Mute to 1
 	Where: Where?,
 	Volume: number,
 	Level: number, -- from 0 to 1, for fading
@@ -117,6 +120,14 @@ local function setMuffled(sound: Playing, muffled: number)
 	muffler.LowGain = MUFFLED_LOW * muffled
 	muffler.MidGain = MUFFLED_MID * muffled
 	muffler.HighGain = MUFFLED_HIGH * muffled
+end
+
+-- 0 on the felt of a Mute, and otherwise 1. Our own sounds without a place come from us.
+local function audibleNow(config: SoundConfig.Sound, at: Vector3?): number
+	if config.Range == nil or config.ThroughWalls or config.NeverMuted then
+		return 1
+	end
+	return if Zones.IsMuted(at or Workspace.CurrentCamera.CFrame.Position, time()) then 0 else 1
 end
 
 local function release(sound: Playing)
@@ -227,6 +238,7 @@ function Sounds.Play(id: string, where: Where?, options: Options?): Playing?
 		Config = config,
 		Nodes = nodes,
 		Muffled = -1, -- not set yet
+		Audible = audibleNow(config, at),
 		Where = where,
 		Volume = volume,
 		Level = if softStart then 0 else 1,
@@ -244,7 +256,7 @@ function Sounds.Play(id: string, where: Where?, options: Options?): Playing?
 	local player = nodes.Player
 	player.Looping = chosen.Loop == true
 	player.PlaybackSpeed = chosen.Speed or 1
-	player.Volume = sound.Volume * sound.Level
+	player.Volume = sound.Volume * sound.Level * sound.Audible
 	player.TimePosition = skip
 	player:Play()
 	return sound
@@ -280,21 +292,21 @@ local function update(deltaTime: number)
 		local late = os.clock() - sound.CreatedAt > MAX_WAIT
 		if sound.FadeSpeed ~= 0 then
 			sound.Level = math.clamp(sound.Level + sound.FadeSpeed * deltaTime, 0, 1)
-			nodes.Player.Volume = sound.Volume * sound.Level
 		end
 		if (sound.Level == 0 and sound.FadeSpeed < 0) or (late and not nodes.Player.Looping) then
 			release(sound)
 			continue
 		end
 		local place = nodes.Place
-		if place == nil then
-			continue
-		end
 		local position = if typeof(sound.Where) == "function" then sound.Where() else nil
-		if position then
+		if place and position then
 			place.WorldPosition = position
 		end
-		if nodes.Muffler then
+		local audible = audibleNow(sound.Config, if place then place.WorldPosition else nil)
+		local fade = deltaTime / SHORT_FADE
+		sound.Audible += math.clamp(audible - sound.Audible, -fade, fade)
+		nodes.Player.Volume = sound.Volume * sound.Level * sound.Audible
+		if place and nodes.Muffler then
 			local goal = if isBehindWall(place.WorldPosition) then 1 else 0
 			local step = deltaTime / MUFFLE_TIME
 			setMuffled(sound, sound.Muffled + math.clamp(goal - sound.Muffled, -step, step))

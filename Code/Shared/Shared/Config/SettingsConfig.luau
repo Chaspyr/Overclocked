@@ -39,6 +39,16 @@ SettingsConfig.List = {
 		Detail = "For a controller and touch. The mouse follows the setting in the Roblox menu.",
 		Default = "50",
 	},
+	{
+		Id = "ViewShake",
+		Name = "Shaking view",
+		Detail = "While Ping's Jolt affects you. Switch it off if it makes you feel sick. Your shots stay just as inaccurate.",
+		Default = "On",
+		Options = {
+			{ Id = "On", Name = "On" },
+			{ Id = "Off", Name = "Off" },
+		},
+	},
 } :: { Setting }
 
 local function isSliderValue(value: unknown): boolean

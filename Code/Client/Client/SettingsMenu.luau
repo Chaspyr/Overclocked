@@ -71,6 +71,7 @@ local function addOption(panel: Frame, setting: SettingsConfig.Setting, option: 
 
 	button.Activated:Connect(function()
 		Settings.Set(setting.Id, option.Id)
+		Sounds.Play("MenuChoose")
 	end)
 	return function()
 		local chosen = Settings.Get(setting.Id) == option.Id

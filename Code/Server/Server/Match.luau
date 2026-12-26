@@ -19,6 +19,7 @@ local Bomb = require(script.Parent.Bomb)
 local Drops = require(script.Parent.Drops)
 local Economy = require(script.Parent.Economy)
 local OrbCaptures = require(script.Parent.OrbCaptures)
+local Scores = require(script.Parent.Scores)
 local Shop = require(script.Parent.Shop)
 local ShotResolver = require(script.Parent.ShotResolver)
 local Spawner = require(script.Parent.Spawner)
@@ -34,7 +35,8 @@ local Match = {}
 local state = Instance.new("Folder")
 local teams: { [Rules.TeamName]: Team } = {}
 
--- Players who spawned for the current round and have not been eliminated since.
+-- Players who spawned for the current round and have not been eliminated since. Clients read it as the attribute InRound,
+-- because they don't receive characters that are far away.
 local inRound: { [Player]: true } = {}
 -- Changes whenever everyone respawns, so a slow spawn from an earlier round is not counted.
 local spawnWave = 0
@@ -55,6 +57,7 @@ local function isAlive(player: Player): boolean
 end
 
 local function setPhase(phase: MatchState.Phase, endsAt: number)
+	state:SetAttribute("PhaseStartedAt", time())
 	state:SetAttribute("PhaseEndsAt", endsAt)
 	state:SetAttribute("Phase", phase)
 end
@@ -67,6 +70,7 @@ local function assignTeams()
 			if math.min(alpha, bravo) < MatchConfig.TeamSize then
 				player.Team = if alpha <= bravo then teams.Alpha else teams.Bravo
 				Economy.Join(player)
+				Agents.JoinTeam(player)
 			end
 		end
 	end
@@ -77,8 +81,10 @@ local function balanceTeams()
 	local alpha, bravo = teams.Alpha:GetPlayers(), teams.Bravo:GetPlayers()
 	if #alpha - #bravo >= 2 then
 		alpha[#alpha].Team = teams.Bravo
+		Agents.JoinTeam(alpha[#alpha])
 	elseif #bravo - #alpha >= 2 then
 		bravo[#bravo].Team = teams.Alpha
+		Agents.JoinTeam(bravo[#bravo])
 	end
 end
 
@@ -101,7 +107,9 @@ local function countAlive()
 		if player.Parent == nil or not isAlive(player) then
 			inRound[player] = nil
 			if player.Parent then
+				player:SetAttribute("InRound", false)
 				Agents.AddPoint(player)
+				Scores.Out(player)
 			end
 			Drops.DropOnElimination(player)
 		end
@@ -172,6 +180,7 @@ local function startWarmup()
 	OrbCaptures.Reset()
 	Drops.Reset()
 	AbilityEffects.Reset()
+	Scores.Reset()
 	Agents.StartWarmup()
 	TestRange.SetActive(true)
 	for _, player in Players:GetPlayers() do
@@ -190,6 +199,7 @@ local function startRound(now: number)
 	local reset = Rules.IsFirstOfHalf(round) or Rules.IsOvertime(round)
 	Shop.StartRound(inRound, reset)
 	Agents.StartRound(inRound, reset)
+	Scores.StartRound()
 	table.clear(inRound)
 	OrbCaptures.Reset()
 	Drops.Reset()
@@ -209,6 +219,7 @@ local function startRound(now: number)
 					Agents.EquipForRound(player, character)
 					Shop.EquipForRound(player, character)
 					inRound[player] = true
+					player:SetAttribute("InRound", true)
 				end
 			end)
 		end
@@ -282,6 +293,7 @@ local function update()
 	Agents.Update()
 	OrbCaptures.Update()
 	AbilityEffects.Update()
+	Scores.Update()
 
 	if phase == "Warmup" then
 		updateWarmup(now)
@@ -357,9 +369,12 @@ function Match.Start()
 	Agents.Start()
 	Bomb.Start()
 	OrbCaptures.Start()
+	Scores.Start()
 	startWarmup()
 
-	ShotResolver.OnElimination = function(player)
+	ShotResolver.OnDamage = Scores.Damaged
+	ShotResolver.OnElimination = function(player, victim, weapon, head)
+		Scores.Eliminated(player, victim, weapon, head)
 		if MatchState.Phase() ~= "Warmup" then
 			Economy.PayElimination(player)
 			Agents.AddPoint(player)

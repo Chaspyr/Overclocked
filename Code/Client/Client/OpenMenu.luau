@@ -1,6 +1,7 @@
 --!strict
 -- Which menu is open, and the row of buttons above it to go to another one. All menus use the same place on the screen,
 -- so there is one at most. A controller chooses with the engine's own selection.
+-- The scoreboard can also be shown for as long as a key is held. Then nothing else changes and the player keeps playing.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -9,12 +10,14 @@ local RunService = game:GetService("RunService")
 
 local Controls = require(script.Parent:WaitForChild("Controls"))
 local Device = require(script.Parent:WaitForChild("Device"))
+local Sounds = require(script.Parent:WaitForChild("Sounds"))
 local Style = require(script.Parent:WaitForChild("Style"))
 
-export type Name = "Agent" | "Buy" | "Settings"
+export type Name = "Agent" | "Buy" | "Score" | "Settings"
 
--- In display order. The first one that is available opens with the button for all menus.
-local ORDER: { Name } = { "Buy", "Agent", "Settings" }
+-- In display order. The first one that is available opens with the button for all menus. That is the scoreboard for most
+-- of a round.
+local ORDER: { Name } = { "Buy", "Agent", "Score", "Settings" }
 local TAB_WIDTH = 92
 local TAB_GAP = 4
 -- Above everything of the game, so a controller doesn't also shoot, jump or switch weapons while a menu is open.
@@ -35,15 +38,52 @@ local BLOCKED_KEYS = {
 local OpenMenu = {}
 
 local current: Name? = nil
+local peeking = false
 local available: { [Name]: boolean } = {}
 local panels: { [Name]: GuiObject } = {}
 
+-- To another menu, or to none, because the player chose that. Only then there is a sound: not when a menu opens or
+-- closes by itself, and not when the scoreboard is shown for a moment, which players also do in a fight.
+local function go(name: Name?)
+	if name ~= current then
+		Sounds.Play(if current == nil then "MenuOpen" elseif name == nil then "MenuClose" else "MenuChoose")
+		current = name
+	end
+end
+
 function OpenMenu.Is(name: Name): boolean
-	return current == name
+	return current == name or (peeking and name == "Score")
 end
 
 function OpenMenu.Any(): boolean
-	return current ~= nil
+	return current ~= nil or peeking
+end
+
+-- Opens a menu, or closes it if it is open.
+function OpenMenu.Toggle(name: Name)
+	peeking = false
+	go(if current == name or not available[name] then nil else name)
+end
+
+-- Opens a menu without the player asking for it.
+function OpenMenu.Open(name: Name)
+	peeking = false
+	current = name
+end
+
+function OpenMenu.Close(name: Name)
+	if current == name then
+		current = nil
+	end
+end
+
+-- Shows the scoreboard without opening it.
+function OpenMenu.Peek(on: boolean)
+	peeking = on and current == nil
+end
+
+function OpenMenu.IsPeeking(): boolean
+	return peeking
 end
 
 -- A menu that isn't available closes, and its button is gone.
@@ -60,13 +100,14 @@ end
 
 -- Opens the menu that is most useful now, or closes the open one.
 local function toggleAny()
+	peeking = false
 	if current then
-		current = nil
+		go(nil)
 		return
 	end
 	for _, name in ORDER do
 		if available[name] then
-			current = name
+			go(name)
 			return
 		end
 	end
@@ -81,7 +122,7 @@ local function step(direction: number)
 	for _ = 1, #ORDER do
 		index = (index - 1 + direction) % #ORDER + 1
 		if available[ORDER[index]] then
-			current = ORDER[index]
+			go(ORDER[index])
 			return
 		end
 	end
@@ -98,7 +139,7 @@ function OpenMenu.Bind(name: Name, actionName: string, panel: GuiObject)
 	panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 	local action = Players.LocalPlayer:WaitForChild("GameplayContext"):WaitForChild(actionName) :: InputAction
 	action.Pressed:Connect(function()
-		current = if current == name or not available[name] then nil else name
+		OpenMenu.Toggle(name)
 	end)
 end
 
@@ -165,18 +206,18 @@ local function createTabs()
 	local tabs: { [Name]: TextButton } = {}
 	for _, name in ORDER do
 		tabs[name] = add(string.upper(name), function()
-			current = name
+			go(name)
 		end)
 	end
 	add("CLOSE", function()
-		current = nil
+		go(nil)
 	end)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return gui, tabs
 end
 
--- While a menu is open, a controller only controls the menu.
-local function createContext(): InputContext
+-- While a menu is open, a controller only controls the menu. Also returns what keeps the player from walking.
+local function createContext(): (InputContext, InputAction)
 	local context = Instance.new("InputContext")
 	context.Name = "MenuContext"
 	context.Priority = CONTEXT_PRIORITY
@@ -195,7 +236,7 @@ local function createContext(): InputContext
 		return action
 	end
 	add("Close", Enum.InputActionType.Bool, { Enum.KeyCode.ButtonB }).Pressed:Connect(function()
-		current = nil
+		go(nil)
 	end)
 	add("Previous", Enum.InputActionType.Bool, { Enum.KeyCode.ButtonL1 }).Pressed:Connect(function()
 		step(-1)
@@ -204,10 +245,10 @@ local function createContext(): InputContext
 		step(1)
 	end)
 	add("Blocked", Enum.InputActionType.Bool, BLOCKED_KEYS)
-	add("BlockedStick", Enum.InputActionType.Direction2D, { Enum.KeyCode.Thumbstick1 })
+	local blockedStick = add("BlockedStick", Enum.InputActionType.Direction2D, { Enum.KeyCode.Thumbstick1 })
 	-- Not under the player, see Controls.Start.
 	context.Parent = ReplicatedStorage
-	return context
+	return context, blockedStick
 end
 
 local function updateSelection()
@@ -229,7 +270,7 @@ function OpenMenu.Start()
 	GuiService.AutoSelectGuiEnabled = false
 	local shield = createShield()
 	local tabsGui, tabs = createTabs()
-	local context = createContext()
+	local context, blockedStick = createContext()
 	local menuAction = Players.LocalPlayer:WaitForChild("GameplayContext"):WaitForChild("MenuAction") :: InputAction
 	menuAction.Pressed:Connect(toggleAny)
 
@@ -239,6 +280,8 @@ function OpenMenu.Start()
 		shield.Enabled = open
 		tabsGui.Enabled = open
 		context.Enabled = open
+		-- The scoreboard has nothing to choose, so the player can keep walking.
+		blockedStick.Enabled = current ~= "Score"
 		if open ~= wasOpen then
 			wasOpen = open
 			-- The stick and the jump button would lie on top of the menu.

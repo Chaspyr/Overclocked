@@ -7,7 +7,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Gunplay = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Simulation"):WaitForChild("Gunplay"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Gunplay = require(Shared:WaitForChild("Simulation"):WaitForChild("Gunplay"))
+local Zones = require(Shared:WaitForChild("Combat"):WaitForChild("Zones"))
 local GunSounds = require(script.Parent:WaitForChild("GunSounds"))
 local HeldWeapons = require(script.Parent:WaitForChild("HeldWeapons"))
 local Spectator = require(script.Parent:WaitForChild("Spectator"))
@@ -50,7 +52,8 @@ function Tracers.Start()
 		local targets = {}
 		for _, direction in shot.Directions do
 			local result = Workspace:Raycast(shot.Origin, direction * shot.Weapon.Range, params)
-			local target = if result then result.Position else shot.Origin + direction * shot.Weapon.Range
+			local distance = if result then result.Distance else shot.Weapon.Range
+			local target = shot.Origin + direction * (Zones.BulletStop(shot.Origin, direction, distance) or distance)
 			-- Without a weapon model, start below the eye, or the line would be seen end-on.
 			draw(muzzle or shot.Origin + Vector3.new(0, -0.6, 0) + direction * 2, target)
 			table.insert(targets, target)

@@ -2,7 +2,7 @@
 
 **Status:** the project owner approved the trial with four sounds on 2026-12-24. On the same day the owner chose Running B, AK47 A, M4 C and Sniper A. All 50 sounds are uploaded and in Overclocked DEV, including the hit sounds. They are tested with three players run by a script. After a simple playtest on 2026-12-24, the owner is happy with how they sound for now. The distances and numbers can still change in later playtests.
 
-It covers moving, the eight guns, the knife and being hit. It follows the rules of [ability-sounds.md](ability-sounds.md). The sounds of the bomb, the menus and the end of a round are not part of it.
+It covers moving, the eight guns, the knife and being hit. It follows the rules of [ability-sounds.md](ability-sounds.md). The sounds of the bomb, the menus and the end of a round are in [match-sounds.md](match-sounds.md).
 
 ## Solved first: Roblox's standard sounds are off
 

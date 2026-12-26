@@ -54,7 +54,7 @@ Detail comes from **shapes, not textures**.
 - **Slightly off:** posts lean and signs hang crooked by 2 to 5 degrees. Walls, floors, cover and doorways stay straight, because players aim and move along them.
 - **Simple shapes first:** every object has one shape you could draw in five seconds.
 - **Small jokes:** a fan wearing sunglasses, a router with a birdhouse on it, a warning sign nobody could obey. About one per area.
-- **No gore:** an eliminated agent breaks up into sparks and small squares, without blood. This disappears quickly and never hides anyone.
+- **No gore:** an eliminated agent breaks up into sparks and small squares, without blood. This disappears within 0.7 seconds and never hides anyone. The squares have the colors of the agent's clothes and hair, never of their skin.
 
 It should not look like a baby toy, a parody or a meme game. No faces on weapons, and no giant heads.
 
@@ -100,6 +100,10 @@ Strong or dark colors are allowed only on small parts, away from places where pl
 | Haze | `#7B5CF0` | Accent |
 | Ping | `#5FE3C0` | Accent |
 | Patch | `#E0568F` | Accent |
+| Loop | `#3D8D9B` | Accent |
+| Banner | `#CC70F2` | Accent |
+| Byte | `#FDCBF8` | Accent |
+| Branch | `#62B811` | Accent |
 
 Skin and hair:
 
@@ -127,13 +131,23 @@ Clothing, added per agent:
 |---|---|---|---|---|
 | Pine | `#2B5A4E` | `#3A7464` | `#1F453B` | Haze |
 | Plum | `#5B3A5E` | `#6E4A71` | `#4A2E4D` | Haze |
+| Rust | `#87432A` | `#A05A3E` | `#6B3320` | Ping |
+| Petrol | `#2F5568` | `#416B80` | `#234352` | Ping |
+| Denim | `#36547C` | `#4A6A94` | `#294263` | Patch |
+| Cocoa | `#5E4334` | `#735545` | `#483226` | Patch, Branch |
+| Moss | `#4E5A2E` | `#63703F` | `#3C4622` | Loop, Branch |
+| Mustard | `#765516` | `#927031` | `#5B4010` | Banner |
+| Wine | `#5E2438` | `#76344B` | `#481A2A` | Banner |
+| Midnight | `#2E3566` | `#434B82` | `#22284E` | Byte |
+| Canvas | `#5F5230` | `#77683F` | `#494024` | Byte |
+| Mulberry | `#7A3157` | `#924870` | `#5E2342` | Branch |
 
 The list of skin and hair colors is a start. More skin tones and natural hair colors are added when an agent needs them.
 
 - **Clothing can have any color** except the reserved ones. Each agent gets their own clothing colors, which are added to the palette with the request.
 - **Every agent stands out from the walls.** Large parts are clearly darker or more colorful than the wall colors. This is checked with a preview in front of a Cream, a Sand and a Stone wall.
 - **Skin** covers about 10 to 20%: the face, neck, hands and forearms.
-- **The accent** covers about 10 to 15%, on clothing and gear. It shows **who** it is, never which team.
+- **The accent** covers about 10 to 15%, on clothing and gear. It shows **who** it is, never which team. The project owner approved three models with less on 2026-12-25: Banner (3.4%), Branch (5.87%) and Byte (9.95%).
 - **Eyes** use the lighter Cream with an Ink iris.
 
 ### Reserved for gameplay
@@ -144,7 +158,7 @@ Scenery never uses these colors.
 |---|---|---|
 | Enemy | `#F02E3C` | Outline |
 | Enemy, colorblind option | `#FFE100` | Outline |
-| Ally | `#2F80FF` | Outline and name |
+| Ally | `#2F80FF`, or `#78ACFF` for small letters in the feed and scoreboard | Outline and name |
 | Bomb | `#FF7A1A` | Ink stripes, its own shape, and a blinking white light. Only the slowing field and the Strobe also use white |
 | Slowing field | `#35C4FF` | White edge and flat ice plates on the floor |
 | Projection of an ability | `#00FFFF`, 50% transparent | Only its own player sees it, while the ability is in hand |
@@ -157,9 +171,9 @@ The colors were compared in the OKLab color space, for normal vision and simulat
 
 - Ink and Graphite are far from every wall color in all four cases.
 - Enemy red and ally blue stay clearly apart in all four.
-- The four agent accents stay apart in all four. The first choices for Ping and Patch looked the same with deuteranopia, so they were replaced.
+- The accents of Surge, Haze, Ping and Patch stay apart in all four. With the four newest accents, two pairs come close with color blindness: Haze and Banner, and Patch and Loop. See [agents.md](agents.md). The first choices for Ping and Patch looked the same with deuteranopia, so they were replaced.
 - Yellow is the better enemy color for red-green color blindness, but it is weak against Cream with tritanopia. That is why it is an option and red is the default. Confirmed on 2026-12-24 in a simulation on pictures of the game.
-- **Two accents come close to an enemy color:** Surge to the yellow option, and Patch to enemy red. The blue ally outline has to tell friends apart there, so check this again when Patch has a model.
+- **Two accents come close to an enemy color:** Surge to the yellow option, and Patch to enemy red. The blue ally outline has to tell friends apart there. Checked with the real model of Patch on 2026-12-25, close by and at 35 studs: a blue and a red outlined Patch are clearly different. Not checked with color blindness simulated.
 - **Haze's accent comes close to the ally blue** with deuteranopia. An enemy Haze could look like a friend, so the outlines have to tell them apart. Checked on 2026-12-24 in a simulation: the blue outline does that, because the red one turns dull olive.
 - **Light skin, and blonde, platinum, gray and white hair come close to the wall colors.** So something around the head always contrasts clearly, such as headwear, a collar or clothing on the shoulders.
 - **Ginger hair looks a little like enemy red** for some types of color blindness. The enemy marking is an outline, so hair color never has to show a team.
@@ -212,7 +226,7 @@ All agents share one body size, because the hitboxes are the same for everyone.
 | **Basic ability** | Strobe: two flash canisters on the belt | Coolant: a hose from the tank to the wrist |
 | **Overclock** | Redline: battery on the back, jumper cables across the chest, and a rev meter on the wrist | Blackout: kettle-shaped tank on the back that puffs steam |
 
-The looks of Surge and Haze are approved by the owner. The full design of Haze is in [agent-haze.md](agent-haze.md). Ping and Patch get theirs when they are approved.
+The looks of Surge and Haze are approved by the owner. The full design of Haze is in [agent-haze.md](agent-haze.md). The owner approved the other six on 2026-12-25. See [agents.md](agents.md).
 
 ## Weapons
 
@@ -263,6 +277,7 @@ How layout and looks work together is in [map-design.md](map-design.md), and the
 ## Interface and effects
 
 - **Interface:** flat panels in Ink with cut corners like the models (top left and bottom right), and rounded, heavy headings in Fredoka One. Numbers stay plain.
+- **Minimap:** floors in Ink with a thin light edge, and cover in `#6E7686`. White is you, ally blue your teammates, a diamond in the enemy color is an enemy, and orange is the bomb.
 - **Everything outside the menus blocks the view as little as possible.** The project owner decided this on 2026-12-24. It is small, close to the edges of the screen and mostly see-through, or has no panel at all. A solid black edge around the letters keeps it readable. Only menus are almost solid.
 - **The gun in first person** runs from the bottom right corner towards the crosshair, large and seen from its left side, with the left forearm coming up from below. The project owner decided this on 2026-12-25.
 - **Effects:** solid low poly shapes with flat colors, such as faceted smoke puffs and sharp sparks. No realistic smoke or fire.
@@ -290,6 +305,7 @@ Limits marked **Roblox** come from its documentation. The rest are our starting 
 | Small prop | 100 to 500 |
 
 - **One shared palette texture:** 512×512 with 8×8 color cells. Models place their faces in the middle of a cell. Identical meshes with the same texture are drawn together, which keeps a detailed map fast.
+- **A second palette for the six newest agents:** the shared palette is almost full. Their models use an agent palette with the same rules and the same small cells. Everything else keeps the shared one, so finished models don't change.
 - **One material per mesh** (**Roblox**). Glowing parts are separate meshes, with a name ending in `_Glow`.
 - **Closed meshes** without holes or faces of zero thickness (**Roblox**), and quads or triangles only.
 - **Reuse:** export each prop and building piece once, then place copies in Studio. Importing a whole map as one file makes every copy a separate asset (**Roblox**).

@@ -6,7 +6,8 @@ Every model uploaded to the Overclocked Team group (`724451824`). Uploads are pe
 
 | What | Texture ID |
 |---|---|
-| Color palette with Pine and Plum, used by every model except the baseline guns and the bayonet | `109133199573618` |
+| Color palette with Pine and Plum, used by every model except the baseline guns, the bayonet, the six newest agents and the ability objects of Ping and Patch | `109133199573618` |
+| Agent palette, used by Ping, Patch, Loop, Banner, Byte and Branch, and by the ability objects of these six. All these files brought the same picture along | `120694872268959` |
 | First palette, no longer used | `116983727904181` |
 
 When the palette gets new colors, the picture gets a new ID. Then every part has to point to the new one. The picture doesn't need its own upload: it comes with a new model, because every exported file contains it. After inserting that model, the ID is in the `ColorMap` of its `SurfaceAppearance`. Compare the new picture with the old one before switching, because colors that are already used must not move.
@@ -94,6 +95,33 @@ When the palette gets new colors, the picture gets a new ID. Then every part has
 | `vapor_canister` | `75933100236576` | `Blender/models/vapor_canister/vapor_canister.glb` | 2026-12-25 |
 | `orb` | `105459641840658` | `Blender/models/orb/orb.glb`, four separate shapes | 2026-12-25 |
 | `bomb` | `112312502425628` | `Blender/models/bomb/bomb.glb`, the bomb and its light | 2026-12-25 |
+| `ping` | `138402225929151` | `Blender/models/ping/ping.fbx` (with skeleton) | 2026-12-25 |
+| `patch` | `79827470592634` | `Blender/models/patch/patch.fbx` (with skeleton) | 2026-12-25 |
+| `loop` | `127185874074830` | `Blender/models/loop/loop.fbx` (with skeleton) | 2026-12-25 |
+| `banner` | `78962850100684` | `Blender/models/banner/banner.fbx` (with skeleton) | 2026-12-25 |
+| `byte` | `117622284851570` | `Blender/models/byte/byte.fbx` (with skeleton) | 2026-12-25 |
+| `branch` | `132704357074868` | `Blender/models/branch/branch.fbx` (with skeleton) | 2026-12-25 |
+| `pulse_scanner` | `118542154294047` | `Blender/models/pulse_scanner/pulse_scanner.glb` | 2026-12-25 |
+| `jolt_charge` | `90332717103970` | `Blender/models/jolt_charge/jolt_charge.glb` | 2026-12-25 |
+| `packet_loss_antenna` | `119909379183602` | `Blender/models/packet_loss_antenna/packet_loss_antenna.glb` | 2026-12-25 |
+| `tripwire_spool` | `126599586032498` | `Blender/models/tripwire_spool/tripwire_spool.glb` | 2026-12-25 |
+| `barrier_panels` | `89164349770765` | `Blender/models/barrier_panels/barrier_panels.glb` | 2026-12-25 |
+| `firewall_roll` | `128051699814374` | `Blender/models/firewall_roll/firewall_roll.glb` | 2026-12-25 |
+| `barrier_wall` | `114958677229739` | `Blender/models/barrier_wall/barrier_wall.glb` | 2026-12-26 |
+| `undo_tape` | `81044088641129` | `Blender/models/undo_tape/undo_tape.glb` | 2026-12-26 |
+| `popup_folded` | `103477019009738` | `Blender/models/popup_folded/popup_folded.glb` | 2026-12-26 |
+| `mute_felt` | `125532205587034` | `Blender/models/mute_felt/mute_felt.glb` | 2026-12-26 |
+| `incognito_small` | `97226675036344` | `Blender/models/incognito_small/incognito_small.glb` | 2026-12-26 |
+| `popup_sign` | `72611794896825` | `Blender/models/popup_sign/popup_sign.glb` | 2026-12-26 |
+| `mute_field` | `108992227842101` | `Blender/models/mute_field/mute_field.glb` | 2026-12-26 |
+| `incognito_dome` | `119151976924966` | `Blender/models/incognito_dome/incognito_dome.glb` | 2026-12-26 |
+| `tin_mouse` | `92126940938570` | `Blender/models/tin_mouse/tin_mouse.glb`, the mouse and its key | 2026-12-26 |
+| `playback_speaker` | `79815298981229` | `Blender/models/playback_speaker/playback_speaker.glb` | 2026-12-26 |
+| `windup_key` | `108954232436043` | `Blender/models/windup_key/windup_key.glb` | 2026-12-26 |
+| `recovery_pot` | `78478114994729` | `Blender/models/recovery_pot/recovery_pot.glb` | 2026-12-26 |
+| `tangle_roll` | `84603367028784` | `Blender/models/tangle_roll/tangle_roll.glb` | 2026-12-26 |
+| `recovery_plant` | `111602260999663` | `Blender/models/recovery_plant/recovery_plant.glb` | 2026-12-26 |
+| `tangle_cable` | `99477120817331` | `Blender/models/tangle_cable/tangle_cable.glb`, two pieces of cable and a plug | 2026-12-26 |
 
 The uploaded originals of the first five still contain the first palette. Their copies in Overclocked DEV use the new one.
 
@@ -117,7 +145,7 @@ Each baseline gun and the bayonet has its own color picture, which was uploaded 
 
 ## Sounds
 
-The 22 ability sounds and the 50 sounds of moving and guns from `Audio/sounds/`, uploaded on 2026-12-24, and the two orb sounds of 2026-12-25. The game uses them through `Shared/Config/SoundConfig`. A changed sound gets a new ID, which has to go in that file and in this list.
+The 22 ability sounds and the 50 sounds of moving and guns from `Audio/sounds/`, uploaded on 2026-12-24, and on 2026-12-25 the two orb sounds and the 18 sounds of the bomb, the rounds and the menus. The 12 sounds of Ping and Patch, the 13 of Loop and Banner and the 15 of Byte and Branch followed on 2026-12-26. The game uses them through `Shared/Config/SoundConfig`. A changed sound gets a new ID, which has to go in that file and in this list.
 
 | Sound | Asset ID | In `SoundConfig` |
 |---|---|---|
@@ -195,6 +223,64 @@ The 22 ability sounds and the 50 sounds of moving and guns from `Audio/sounds/`,
 | `near_miss_2` | `99316349562434` | `NearMiss2` |
 | `wall_hit_1` | `109359128198848` | `WallHit1` |
 | `wall_hit_2` | `133712494177057` | `WallHit2` |
+| `bomb_planting` | `86448904922603` | `BombPlanting` |
+| `bomb_planted` | `96892432626294` | `BombPlanted` |
+| `bomb_beep` | `81682343690652` | `BombBeep` |
+| `bomb_defusing` | `122246723629477` | `BombDefusing` |
+| `bomb_defused` | `121288608194144` | `BombDefused` |
+| `bomb_blast` | `120311223573037` | `BombBlast` |
+| `bomb_pickup` | `79003454829320` | `BombPickup` |
+| `countdown` | `83037601621474` | `Countdown` |
+| `round_start` | `97698396669713` | `RoundStart` |
+| `round_won` | `81098464464789` | `RoundWon` |
+| `round_lost` | `77073004993432` | `RoundLost` |
+| `match_won` | `105707580599432` | `MatchWon` |
+| `match_lost` | `123822644135745` | `MatchLost` |
+| `menu_open` | `101265328912515` | `MenuOpen` |
+| `menu_choose` | `85348769970266` | `MenuChoose` |
+| `menu_buy` | `129523092865328` | `MenuBuy` |
+| `menu_refund` | `97465371796175` | `MenuRefund` |
+| `menu_close` | `102054698314692` | `MenuClose` |
+| `pulse` | `120414164218739` | `Pulse` |
+| `scanned` | `78785907600930` | `Scanned` |
+| `pulse_broken` | `72561117436523` | `PulseBroken` |
+| `jolt` | `77682646006139` | `Jolt` |
+| `packet_loss` | `112053641006158` | `PacketLoss` |
+| `tripwire` | `84435164884552` | `Tripwire` |
+| `tripwire_alarm` | `134743288613859` | `TripwireAlarm` |
+| `tripped` | `136455900136112` | `Tripped` |
+| `barrier` | `128525153986492` | `Barrier` |
+| `barrier_broken` | `106680295590333` | `BarrierBroken` |
+| `firewall` | `74118618036072` | `Firewall` |
+| `firewall_end` | `122072046927910` | `FirewallEnd` |
+| `undo` | `93917166850252` | `Undo` |
+| `undo_return` | `93586979495157` | `UndoReturn` |
+| `undo_broken` | `134215468615479` | `UndoBroken` |
+| `kick` | `82624414833949` | `Kick` |
+| `refresh` | `85451985904791` | `Refresh` |
+| `refresh_heal` | `95440799667729` | `RefreshHeal` |
+| `refresh_end` | `137447286287413` | `RefreshEnd` |
+| `pop_up` | `75486948355202` | `PopUp` |
+| `pop_up_closed` | `93361525121155` | `PopUpClosed` |
+| `mute` | `105145841143826` | `Mute` |
+| `mute_end` | `102738202799437` | `MuteEnd` |
+| `incognito` | `81018403822190` | `Incognito` |
+| `incognito_end` | `99483556909927` | `IncognitoEnd` |
+| `mouse_drive` | `116511427755709` | `MouseDrive` |
+| `found` | `127907382779102` | `Found` |
+| `mouse_broken` | `131561909549543` | `MouseBroken` |
+| `playback` | `104830303808925` | `Playback` |
+| `playback_broken` | `136327936072760` | `PlaybackBroken` |
+| `multitask` | `119490003444734` | `Multitask` |
+| `grabbed` | `92658253251049` | `Grabbed` |
+| `recovery` | `119246801787975` | `Recovery` |
+| `recovery_heal` | `129555478431842` | `RecoveryHeal` |
+| `recovery_broken` | `92226183810025` | `RecoveryBroken` |
+| `tangle` | `90631155662842` | `Tangle` |
+| `tangled` | `122904554817076` | `Tangled` |
+| `tangle_broken` | `126532883704141` | `TangleBroken` |
+| `safe_mode` | `117571022145376` | `SafeMode` |
+| `safe_mode_end` | `136328184340334` | `SafeModeEnd` |
 
 ## What to do after inserting a model
 
@@ -202,7 +288,7 @@ Inserting the asset again gives the uploaded original, without the changes below
 
 | Where | What |
 |---|---|
-| `ServerStorage.AgentModels`: `Surge`, `Haze` | The bodies players get in the game |
+| `ServerStorage.AgentModels`: `Surge`, `Haze`, `Ping`, `Patch`, `Loop`, `Banner`, `Byte`, `Branch` | The bodies players get in the game |
 | `ReplicatedStorage.WeaponModels`: the bayonet and the eight guns | The weapons shown in hands and on the ground. The guns are made by `Code/Tools/build_guns.luau` |
 | `ServerStorage`: `pistol`, `desert_eagle`, `mp5`, `shotgun`, `ak47`, `m4_silenced`, `lmg`, `sniper` | The guns as uploaded, for building them again |
 | `ReplicatedStorage.EffectModels`: `Vapor`, `Burst`, `Puff`, `Spark`, `Ring` | The shapes of Haze's smoke and the bomb blast |
@@ -210,6 +296,14 @@ Inserting the asset again gives the uploaded original, without the changes below
 | `ReplicatedStorage.EffectModels.Orb` | The orb: `Core`, `Glow`, `Cage` and `Base` |
 | `ReplicatedStorage.EffectModels.Bomb` | The bomb: `Body` and `Glow` |
 | `ReplicatedStorage.AbilityModels`: `Strobe`, `Vapor`, `Coolant`, `Blackout` | What players hold while an ability is in hand. Coolant is only an invisible part, and Blackout is made of parts in Studio |
+| `ReplicatedStorage.AbilityModels`: `Pulse`, `Jolt`, `PacketLoss`, `Tripwire`, `Barrier`, `Firewall`, and `EffectModels`: `Pulse`, `Jolt` | What Ping and Patch hold, and the thrown ones. Made by `Code/Tools/build_ability_objects.luau` |
+| `ReplicatedStorage.AbilityModels`: `Undo`, `Kick`, `PopUp`, `Mute`, `Incognito` | What Loop and Banner hold. `Kick` is only an invisible part, because Loop points his arm. Made by the same tool |
+| `ServerStorage`: `pulse_scanner`, `jolt_charge`, `packet_loss_antenna`, `tripwire_spool`, `barrier_panels`, `firewall_roll` | Those six as uploaded, for building them again |
+| `ReplicatedStorage.EffectModels.Barrier` | The standing Barrier: `Whole1` to `Whole4`, `Damaged1` to `Damaged4` and `Broken1` to `Broken4`. Made by the same tool from `ServerStorage.barrier_wall` |
+| `ReplicatedStorage.EffectModels`: `Tape`, `Sign`, `Dome`, `FeltPlateA`, `FeltPlateB`, `FeltEdge` | What Loop and Banner put on the map: the tape on its back at 1.6 times its size, the sign with `Body` and `Cross`, the dome, and the pieces of Mute. Made by the same tool |
+| `ReplicatedStorage.AbilityModels`: `Mouse`, `Playback`, `Multitask`, `Recovery`, `Tangle` | What Byte and Branch hold. Made by the same tool |
+| `ReplicatedStorage.EffectModels`: `Mouse`, `Playback`, `Recovery`, `CableA`, `CableB`, `CablePlug` | What Byte and Branch put on the map: the mouse with `Body` and `Key` and the speaker, both 2.4 times as large as in the hand, the grown plant, and the cable without and with leaves and its plug. Made by the same tool |
+| `ServerStorage`: `tin_mouse`, `playback_speaker`, `windup_key`, `recovery_pot`, `tangle_roll`, `recovery_plant`, `tangle_cable` | Those seven as uploaded, for building them again |
 | `ServerStorage.smoke_vapor`, `bomb_blast`, `strobe_canister`, `coolant_field`, `vapor_canister`, `orb`, `bomb` | Those shapes as uploaded |
 | `ServerStorage.MapPieces` | The seven models of the Bakery, the seven of the Basin, the seven of the Cold Hall, the six of the Quay, the seven of Nets and Steps, the seven of Laundry and the Alley and the eight of both starts as uploaded. The map builder copies the pieces from here |
 | `ServerStorage.StyleTest` | The first five models. The map uses copies of the windmill and the crate |
@@ -232,7 +326,8 @@ What we learned from the first five:
 
 - **Collision:** collision is off on the visible crate, wall and windmill. Invisible boxes in a `Collision` folder do that job. The fan blades and all weapons have no collision.
 - **Agents:** an FBX arrives as a complete R15 character, with a `Humanoid`, a `HumanoidRootPart` and 15 joints. It has no `Animator` yet. Roblox's standard animations work on it.
-- **Agent for the game:** remove the `InitialPoses` folder, the `PackageLink` and all value objects, and add an `Animator`. Keep the original `HipHeight`. Turn `BreakJointsOnDeath` off. Add a `LeftGripAttachment` and `RightGripAttachment` to the hands, at the hold points in the model's `report.md`.
+- **Agent for the game:** remove the `InitialPoses` folder, the `PackageLink` and all value objects, and add an `Animator`. Keep the original `HipHeight`. Turn `BreakJointsOnDeath` off. Add a `LeftGripAttachment` and `RightGripAttachment` to the hands, at the hold points in the model's `report.md`. The hold points of every agent are the same as Surge's, measured from the wrist.
+- **Root of an agent:** when the file is loaded with a script, the `HumanoidRootPart` lies at the feet, 3.02 studs too low, although the joints are right. Move it with `root.CFrame = LowerTorso.RootRigAttachment.WorldCFrame * root.RootRigAttachment.CFrame:Inverse()`. Then the feet are 3.02 studs below the root, like Surge's.
 - **Weapon for the game:** one model with an anchored part `Body` and the moving parts, without collision. The names of the moving parts must match `Moves` in `Shared/Config/WeaponModels`. `Body` is the primary part, with its pivot at the grip. For the baseline guns, `Code/Tools/build_guns.luau` does all of this. It leaves out the Pistol's silencer.
 - **Effect for the game:** one mesh directly in `EffectModels`, anchored, without collision, touch, queries, shadow or texture, in `SmoothPlastic` and with `RenderFidelity` on `Precise`. The code sets the colors. `Vapor` has the pivot `0.0008, -0.0121, 0.0334`, because its center is not exactly the center of the mesh. `Strobe` is a model of two meshes: `Body`, the primary part, keeps the palette texture, and `Glow` is `Neon` in Cream Light. `Orb` is a model of four meshes. All keep the palette texture except `Glow`, because a texture would hide its green color. `OrbView` sets that color. `Bomb` is a model of two meshes with its pivot at the bottom center and no primary part. `Glow` is not in the middle of `Body`, so keep their positions from the file, and has no texture either. `BombView` colors it.
-- **Agent texture:** an FBX arrives with a `SurfaceAppearance` on every part. Remove those and set `TextureID` to the palette. Otherwise Studio uploads an extra texture pack for each part, and it reached Roblox's upload limit while doing that.
+- **Agent texture:** an FBX arrives with a `SurfaceAppearance` on every part. Remove those and set `TextureID` to the palette of that agent. Otherwise Studio uploads an extra texture pack for each part, and it reached Roblox's upload limit while doing that.

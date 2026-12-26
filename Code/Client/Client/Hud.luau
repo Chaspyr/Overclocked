@@ -7,10 +7,12 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Abilities = require(Shared:WaitForChild("Simulation"):WaitForChild("Abilities"))
 local Gunplay = require(Shared:WaitForChild("Simulation"):WaitForChild("Gunplay"))
 local MovementConfig = require(Shared:WaitForChild("Config"):WaitForChild("MovementConfig"))
 local Dropped = require(Shared:WaitForChild("Combat"):WaitForChild("Dropped"))
 local Loadout = require(Shared:WaitForChild("Combat"):WaitForChild("Loadout"))
+local AbilityPreview = require(script.Parent:WaitForChild("AbilityPreview"))
 local Controls = require(script.Parent:WaitForChild("Controls"))
 local Device = require(script.Parent:WaitForChild("Device"))
 local Style = require(script.Parent:WaitForChild("Style"))
@@ -164,7 +166,9 @@ function Hud.Start()
 		humanoid.CameraOffset =
 			offset:Lerp(Vector3.new(0, crouchOffset, 0), 1 - math.exp(-CROUCH_CAMERA_SPEED * deltaTime))
 
+		local extra = Abilities.ExtraShield(humanoid, now)
 		vitals.Text = `{root:GetAttribute("Health")} HP  {root:GetAttribute("Shield")} SH`
+			.. (if extra > 0 then `  +{extra}` else "")
 		-- Loading shells one by one, the number tells enough.
 		local reloading = (root:GetAttribute("ReloadEndsAt") or 0) > 0 and not weapon.SingleReload
 		ammo.Text = if ability
@@ -182,9 +186,11 @@ function Hud.Start()
 			label.Text = if carried then `{carried.Name}  {key}` else ""
 			label.TextColor3 = if index == slot and not ability then Color3.new(1, 1, 1) else Style.HudGrey
 		end
+		local use = if AbilityPreview.Possible
+			then Controls.Hint(`%s to {string.lower(if ability then ability.Verb or ability.Aim or "" else "")}  ·  `, "FireAction", "")
+			else "Not possible here  ·  "
 		confirm.Text = if ability and abilitySlot
-			then Controls.Hint(`%s to {string.lower(ability.Aim or "")}  ·  `, "FireAction", "")
-				.. Controls.Hint("%s to cancel", abilitySlot .. "Action", `Tap {ability.Name} again to cancel`)
+			then use .. Controls.Hint("%s to cancel", abilitySlot .. "Action", `Tap {ability.Name} again to cancel`)
 			else ""
 		local near = Dropped.Nearest(root.Position)
 		-- Touch has a button for it, see TouchControls.

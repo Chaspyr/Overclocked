@@ -6,7 +6,7 @@ For the Blender session: how a request becomes finished models. The agreement wi
 |---|---|
 | `SUBAGENT.md` | The instructions every subagent gets |
 | `template.py` | The start of every model script |
-| `oc/palette.py` | The color table. `palette.png` is made from it by `make_palette.py`. It also makes the own small picture of a model with `own_colors`, in the tones of the baseline guns. Only for a model whose request says so |
+| `oc/palette.py` | The color table. `palette.png` is made from it by `make_palette.py`. The second table there, `AGENT`, makes `agent_palette.png`: see "The agent palette" below. It also makes the own small picture of a model with `own_colors`, in the tones of the baseline guns. Only for a model whose request says so |
 | `oc/shapes.py` | Building blocks: box, cylinder, lathe, pipe, bolt, louvers, cut and more |
 | `oc/body.py` | Building blocks for natural shapes: bodies, limbs, clothes, and things that lie on them |
 | `oc/model.py` | Settings of a model, its parts, and reading the request file |
@@ -17,15 +17,30 @@ For the Blender session: how a request becomes finished models. The agreement wi
 | `oc/plan.py` | Whole maps in blocks from a layout file: meshes, collision list, comparison with the plan and map sheets. When the layout changes, running the model script again is enough, unless landmarks, letters or picture places have to move along |
 | `oc/cloud.py` | Smoke clouds: one surface of round puffs, its fair limits measured on the export, and pictures at the height of the game |
 | `oc/game.py` | Small things as they appear in the game. `Field`: a round field of loose pieces, measured and put together. `Thrown`: an object in the air in front of walls |
+| `oc/inhand.py` | A small object in the right hand of an agent, such as an ability. `InHand` measures the hand on the export, bends the arm as `HeldWeapons.luau` and `ViewModel.luau` do, and writes `RightHold` and `View` for the game in the report. When those two files or `Carry` in `WeaponModels.luau` change, change the numbers at the top as well |
+| `find_hold.py` | Looks for a natural hold for such an object and prints the best ones |
+| `oc/screens.py` | Things on the map that hide players. `Sign`: a flat sign with a part that players must hit. `Dome`: part of a hollow sphere. Both measure on the export that the size is exact and that nobody can look through, and make the pictures from the distances of the game |
+| `oc/ground.py` | Things on the ground of the map. `Standing`: something that can be shot, measured against the box that bullets hit. `LaidCable`: the loose pieces of a cable, put together in bends and laid as `BranchView.luau` does. When `CABLE_...` in that file changes, change the numbers in `LaidCable` as well. `turn_free`: whether a turning part stays free of the rest |
+| `oc/barrier.py` | A wall that a player puts down, in panels that fold out and in steps from whole to nearly broken. `Barrier` measures on the export that it fills its box and that nobody can look through it, and makes the pictures of the steps and the folds. `states=` in `Model` is for all models with steps that stand in the same place |
 | `oc/kit.py` | Sets of loose pieces, such as walls and street tiles, and everything that must fill a collision box. `Item` gives each piece its box, limit and joints, `Show` puts some together for a picture |
 | `oc/area.py` | A finished area of a map: places the exported pieces, writes the list for the main session, and checks it against the plan, the collision boxes, the lines of sight and the plain blocks around it. Example: `Blender/models/bakery_area/`, with the sizes of all pieces in `pieces.md`. `Blender/models/basin_area/` shows an area with two floor levels, ramps, a finished neighbor and things that stand there already. `Blender/models/cold_hall_area/` has thin shared walls, beams over a hall and a landmark inside it |
 | `oc/recolor.py` | The pieces of a finished kit in other colors, made from its own script without changing it, so the shapes stay the same. Example: `Blender/models/harbor_walls_teal/` |
 | `oc/render.py` | Preview sheets |
 | `oc/export.py` | GLB or FBX export, and the check that opens it again |
-| `oc/group.py` | One sheet with several finished models together at true size. Example: `Blender/models/style_test/style_test.py`. `lineup()` puts agents side by side, with their outlines: `Blender/models/agents/agents.py`. `arsenal()` compares weapons: `Blender/models/weapons/weapons.py` |
-| `oc/hold.py` | The poses of an agent that holds a rifle, pistol or knife, and the first-person view, placed as in `Code/Client/Client/ViewModel.luau`. For a knife it also measures the air between the handle and the hands of every agent, and writes the value for `RightHold` in the report |
+| `oc/group.py` | One sheet with several finished models together at true size. Example: `Blender/models/style_test/style_test.py`. `lineup()` puts agents side by side, with their outlines: `Blender/models/agents/agents.py`. Add a new agent to `AGENTS` there. `arsenal()` compares weapons: `Blender/models/weapons/weapons.py`. With `stand_up=True`, `lineup()` compares small objects: `Blender/models/ability_objects/ability_objects.py` |
+| `oc/hold.py` | `GUNS` has the baseline guns as the game places them, for `holds="ak47"` of an agent. The poses of an agent that holds a rifle, pistol or knife, and the first-person view, placed as in `Code/Client/Client/ViewModel.luau`. For a knife it also measures the air between the handle and the hands of every agent, and writes the value for `RightHold` in the report |
 | `oc/run.py` | Runs everything for one model and writes `report.md` |
 | `selftest.py` | Feeds the tools good shapes and broken meshes, and says whether they are judged right |
+
+## The agent palette
+
+`agent_palette.png` lies next to `palette.png`. It is one picture for the agents from Ping on (Ping, Patch, Loop, Banner, Byte and Branch) and for the things they hold. The shared palette stays as it is, so no finished model has to be exported again.
+
+- **Format:** 512 × 512 pixels with cells of 32 × 32, filled from left to right and from top to bottom. 85 of the 256 places are used. Empty places are bright pink.
+- **What is in it:** the tones these agents share with everyone (Ink, Graphite, Gunmetal, Leather, Cream, Pine, six skins, five hair colors) with exactly the same values as in the shared palette, ten clothing colors in three tones, and the six accents with a darker tone. No reserved gameplay colors.
+- **Using it:** `palette="agent"` in `Model`. The names of the colors are the same everywhere, and the run refuses a color that isn't in the palette of the model.
+- **Finding a color without the tools:** the UV of a color is the middle of its cell. `AGENT_CELLS` in `oc/palette.py` has the upper left corner of every cell in pixels, so the middle is at ((x + 16) / 512, 1 − (y + 16) / 512) with v upwards, as in Blender.
+- **Adding a color:** only at the end of `AGENT`, then run `make_palette.py`. The cells never move after the first delivery. Files made before that carry the older picture, so export the models with this palette again.
 
 ## Handling a request
 
@@ -51,10 +66,10 @@ For the Blender session: how a request becomes finished models. The agreement wi
 
 ## Good to know
 
-- **After changing a tool,** run the selftest. Its ten parts can run at the same time, which takes about half a minute:
+- **After changing a tool,** run the selftest. Its thirteen parts can run at the same time. Twelve of them take about a minute. `area` takes the better part of an hour, so run it in the background, and only after a change to `area.py` or to something it uses. No `SELFTEST` line for a part means that it crashed:
 
   ```powershell
-  $ps = foreach ($part in "shapes", "broken", "export", "rig", "weapon", "map", "cloud", "game", "kit", "area") { $p = Start-Process "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" "--background --factory-startup --python-exit-code 1 --python Blender\tools\selftest.py -- $part" -NoNewWindow -PassThru -RedirectStandardOutput "$env:TEMP\oc_$part.txt"; $null = $p.Handle; $p }; $ps | ForEach-Object { $_.WaitForExit() }; Get-Content "$env:TEMP\oc_shapes.txt", "$env:TEMP\oc_broken.txt", "$env:TEMP\oc_export.txt", "$env:TEMP\oc_rig.txt", "$env:TEMP\oc_weapon.txt", "$env:TEMP\oc_map.txt", "$env:TEMP\oc_cloud.txt", "$env:TEMP\oc_game.txt", "$env:TEMP\oc_kit.txt", "$env:TEMP\oc_area.txt" | Select-String "SELFTEST|FAILED"
+  $ps = foreach ($part in "shapes", "broken", "export", "rig", "weapon", "map", "cloud", "game", "barrier", "kit", "area") { $p = Start-Process "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" "--background --factory-startup --python-exit-code 1 --python Blender\tools\selftest.py -- $part" -NoNewWindow -PassThru -RedirectStandardOutput "$env:TEMP\oc_$part.txt"; $null = $p.Handle; $p }; $ps | ForEach-Object { $_.WaitForExit() }; Get-Content "$env:TEMP\oc_shapes.txt", "$env:TEMP\oc_broken.txt", "$env:TEMP\oc_export.txt", "$env:TEMP\oc_rig.txt", "$env:TEMP\oc_weapon.txt", "$env:TEMP\oc_map.txt", "$env:TEMP\oc_cloud.txt", "$env:TEMP\oc_game.txt", "$env:TEMP\oc_barrier.txt", "$env:TEMP\oc_kit.txt", "$env:TEMP\oc_area.txt" | Select-String "SELFTEST|FAILED"
   ```
   Models made with the older tools can change when their script runs again. Run them all again and look at them.
 - **A next area** starts with a sheet like `bakery_area/pieces.md`. Work out there which piece goes where, so that subagents can build at the same time. Then try the area with plain boxes: `$env:OC_STANDIN` is a folder with stand-ins, `<model>/<model>.glb`, that are used in the place of the finished files. Clear it before the real run.

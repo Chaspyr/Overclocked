@@ -2,7 +2,461 @@
 
 Every step made or changed in the project, newest first.
 
+## 2026-12-26
+
+### Overclocked DEV saved (14:30)
+
+- **Saved** the place as version 190, as the owner asked. Each agent can now be in a team once. Nothing was published.
+- **Checked before saving:** all 114 scripts load, and no test files were left in the place.
+
+### Each agent once per team (14:30)
+
+- **New:** two teammates can't have the same agent any more, as the game design already said. The other team can. The agent menu shows a taken agent see-through with "Taken by" and the name.
+- **Without a choice,** a player gets a free agent instead of always Surge. A teammate can still choose that one. The player then gets another and reads a message about it. This was my choice, so that someone who is away doesn't keep an agent from others.
+- **Changing teams:** whoever chose the agent in that team first keeps it.
+- **New code:** `Shared/Match/AgentPicks`. **Changed:** `Agents`, `Match`, `Spawner`, `AbilityConfig`, `AbilityHud`, `UseHud`, `Style` and `BuyMenu`. The last two only share a value that was in `BuyMenu`.
+- **Tested** with three players, and on Galaxy A06, iPad, Xbox and handheld, without script errors. See [technical-design.md](technical-design.md#agents) and [devices.md](devices.md).
+- **Not tested:** a full team of five, and joining during a match.
+- **Saved** at 14:30 as version 190.
+
+### Overclocked DEV saved (14:20)
+
+- **Saved** the place as version 188, as the owner asked. It has the 15 sounds of Byte and Branch and the fix for sounds at the start of a new round. Nothing was published.
+- **Checked before saving:** all 113 scripts load, and no test files were left in the place.
+
+### The sounds of Byte and Branch are in the game (14:19)
+
+- **Uploaded** to the group with the owner's approval: all 15 sounds. The IDs are in [assets.md](assets.md). All of them load. When I last looked, one was approved by moderation and 14 were still being reviewed.
+- **In Overclocked DEV:** every ability of Byte and Branch has its own sounds. Five mice of Multitask are about as loud together as one.
+- **Fixed, speaker:** its sound came half a second too late, together with the fake sounds. It now plays when the speaker lands.
+- **Fixed, new round:** clearing the map often made abilities sound as if they were shot, for some players. This could happen with all agents. `MatchState.IsClearing` now recognizes it, with the new attribute `PhaseStartedAt`. The oldest plant or cable that makes room for a new one in warmup is silent too.
+- **Changed code:** `SoundConfig`, `MatchState`, `Match`, `AbilityEffects`, `Mice`, `Tangles`, `Plants`, `AbilitySounds`, `ByteView`, `BranchView`, `ThrownView`, `BannerView`, `LoopView` and `WallView`.
+- **Tested** with three players, and on Galaxy A06, iPad, Xbox and handheld. No script errors. The results are in [ability-sounds.md](ability-sounds.md#the-full-set-of-byte-and-branch) and [devices.md](devices.md).
+- **Not tested:** the loudness on real speakers.
+- **Saved** at 14:20 as version 188.
+
+### The 15 sounds of Byte and Branch are made (13:57)
+
+- **Chosen by the owner:** Mouse A (Wind-up toy), Playback C (Toy robot), Multitask C (Clock shop), Recovery C (Growing), Tangle B (Vine) and Safe Mode C (Singing bowl).
+- **Made:** `Audio/make_byte_branch_sounds.py` writes the 15 files in `Audio/sounds/` and `listen_byte_branch.html`. The driving of a mouse and the healing of the plant now repeat without a seam.
+- **Changed script:** `write_set` in `Audio/make_ping_patch_sounds.py` can also make repeating sounds. It and the script of Loop and Banner still give exactly the same files.
+- **Checked by measuring:** clipping, abrupt endings, both seams, small speakers and how much they are like the other sounds. The results, the volumes and the proposed distances are in [ability-sounds.md](ability-sounds.md#the-full-set-of-byte-and-branch).
+- **Not uploaded yet,** and nothing changed in the game.
+
+### Overclocked DEV saved (13:55)
+
+- **Saved** the place as version 185, as the owner asked. It has the seven ability models of Byte and Branch and the code for them. Nothing was published.
+- **Checked before saving:** all 113 scripts load, no test files were left in the place, and all new models are there.
+
+### The models of Byte and Branch are in the game (13:44)
+
+- **Uploaded** to the group with the owner's approval: `tin_mouse`, `playback_speaker`, `windup_key`, `recovery_pot`, `tangle_roll`, `recovery_plant` and `tangle_cable`. All passed moderation. The IDs are in [assets.md](assets.md).
+- **In Overclocked DEV:** they replace all temporary shapes, in the hand, on the map and in the projections. `Code/Tools/build_ability_objects.luau` makes them, and `build_ability_standins.luau` is deleted.
+- **New:** the key on a mouse turns while it drives. The cable is made of round pieces that close in every bend, some with leaves, and ends in a plug.
+- **Changed code:** `ByteView`, `BranchView`, `AbilityPreview` and `WeaponModels`, which has the holds from the Blender session. The projection of a mouse now has its key too.
+- **Measured:** the key stays on its axis. Cables laid at 2,500 random places follow the floor: 23 of 576,015 points along them were more than 0.12 studs below it.
+- **Tested with three players:** every object seen in the hands of others, a mouse holding on to a foot, the thrown speaker, shooting the speaker, the plant and the cable, being caught, and the cable that an enemy sees only from close by. No script errors.
+- **Tested on devices:** Galaxy A06, iPad, Xbox and handheld, see [devices.md](devices.md).
+- **Seen once:** the wind-up key was missing for a moment in the hand of another player, less than a minute after the game started. The second time it was there at once, so it was probably still loading.
+- **Saved** at 13:55 as version 185.
+
+### The seven ability models of Byte and Branch are checked (13:30)
+
+- **Approved** the delivery for `Blender/requests/024-byte-branch-objects.md`. I measured the files again and looked at the overview and the seven sheets with pictures of the game. The wings of the mouse's key touch nothing at 72 angles.
+- **To change in the game with them:** `BranchView` has to make each piece of cable half a `CABLE_WIDTH` longer, or the bends stay open, and to lay the plug at the outer end. The key on a driving mouse has to turn.
+- **To watch in the game:** the green cable on terracotta, because it is hard to see there without color, and the clay pot next to the orange of the bomb.
+- **Not uploaded yet.** The owner has to approve that first, so the temporary shapes stay for now.
+
+### Blender: the seven ability models of Byte and Branch are finished (13:28)
+
+- **Made** for request 024, each in its own folder in `Blender/models/` with sheets and a `report.md`: `tin_mouse` (with a key that turns), `playback_speaker`, `windup_key`, `recovery_pot`, `tangle_roll`, `recovery_plant` and `tangle_cable` (two pieces and a plug). All checks pass. Nothing is uploaded.
+- **New overview:** `Blender/models/ability_objects_17` shows all seventeen objects for the hand at true size, in color and as black outlines.
+- **New tools:** `Blender/tools/oc/ground.py` measures things on the ground: whether a plant stays inside its hit box without a gap in the middle, whether pieces of cable close in their bends, and whether a turning part touches anything. `InHand` can now show an object larger on the three floors. `SUBAGENT.md`, `README.md` and the selftest describe and test them.
+- **Measured:** the key of the mouse stays at least 0.013 away from the rest in a full turn. The cable closes in bends of 20, 50 and 90 degrees.
+- **For the game:** a piece of cable has to be as long as the distance between its points plus the full `CABLE_WIDTH`. `BranchView` uses half of that now.
+- **Checked:** a second run gave the same seven files, and none of the 1,007 older model files changed. Twelve of the thirteen selftests pass. `area` was not run, because nothing it uses changed.
+
+### Ability models requested and trial sounds made for Byte and Branch (12:58)
+
+- **Requested** from the Blender session, as the owner asked: seven models in `Blender/requests/024-byte-branch-objects.md`. Five are for the hand (mouse, speaker, wind-up key, pot with a plant, roll of cable) and two are for the map (the grown plant and the cable). The mouse and the speaker are used on the map too. Safe Mode needs none.
+- **New trial sounds:** three versions for each of the six abilities, made by `Audio/trial_byte_branch.py`. Listen in `Audio/trial_byte_branch/listen.html`. They are described in [ability-sounds.md](ability-sounds.md#byte-and-branch).
+- **Made again after measuring:** cable that was like footsteps, being caught that was like drawing a gun or a bullet that flies past, a music box that started like Ping's Pulse, and sounds that needed too much volume.
+- **Not uploaded,** and nothing changed in the game. The owner chooses one letter per ability first.
+
+### The abilities of Byte and Branch (03:15)
+
+- **All eight agents can be chosen now.** Byte has Mouse, Playback and Multitask. Branch has Recovery, Tangle and Safe Mode. They do what [agent-byte.md](agent-byte.md) and [agent-branch.md](agent-branch.md) describe, with the values from there.
+- **Temporary:** the objects are plain shapes from `Code/Tools/build_ability_standins.luau`, and the abilities have no sounds of their own yet. So a mouse is silent, while it should tick.
+- **Chosen by me:** Playback fakes the weapon that Byte carries when he throws it, and footsteps if that is the Bayonet. The design didn't say how he chooses between shots and footsteps.
+- **New code:** `Combat/Driving`, `Server/Mice`, `Server/Speakers`, `Server/Plants`, `Server/Tangles`, `Client/ByteView` and `Client/BranchView`. How it works is in [technical-design.md](technical-design.md#byte-and-branch).
+- **Changed code:** `Config/Agents`, `AbilityConfig`, `WeaponModels`, `SoundConfig`, `AbilityAim`, `Abilities`, `Movement`, `AbilityEffects`, `AbilityParts`, `ThrownAbilities`, `Tripwires`, `Targets`, `Shop`, `ShotResolver`, `AbilityHud`, `AbilityPreview`, `GunSounds`, `Hud`, `Main`, `Marks`, `MoveSounds`, `Shapes` and `ThrownView`.
+- **Measured** with 4,037 random paths on Boardwalk: no mouse got stuck on a ramp, and 0.6% stopped at an edge that a player can get over.
+- **Found and fixed while testing:** the first two fake shots of a speaker played at the same moment, which gave it away. The projection of a mouse that a wall stops at once was large in view.
+- **Tested** with three players in warmup and in a real round, and on Galaxy A06, iPad, Xbox and the handheld with their own buttons. No script errors, all 113 scripts load. What was not tested is in technical-design.md.
+- **Saved** in Overclocked DEV as version 182 (12:50), after the owner's approval. Not published.
+
+### The cross of Pop-up can always be shot (02:51)
+
+- **Problem,** found by the owner: the cross was always in the same corner of the sign, also when that corner was inside a wall. With 400 random signs on the map, 104 could not be closed from anywhere.
+- **Fixed:** the cross stays in the usual corner when it is free on both sides. Otherwise it moves to the left and then lower, to a spot with enough room. The projection shows the real place. The code is `AbilityAim.Cross`, used by `AbilityEffects`, `AbilityPreview` and `BannerView`.
+- **Measured** with 1,400 random signs: every one can be closed. From 1% of the sides that people can see, the cross can't be hit. These are signs close to a wall, where the other side is seen past a corner or in another room. The sign can still be closed from Banner's side there. I did not look at each case.
+- **Also measured:** in about 1% of the cases, decoration without collision hides the cross on one side. Bullets go through it.
+- **Tested** with three players at five walls where the usual corner was blocked: an enemy closed each sign with one shot. On Galaxy A06, iPad, Xbox and the handheld, the sign was placed and closed with their own buttons. No script errors.
+- **Costs** 0.2 ms per frame while Banner holds the sign, and up to about 1 ms in tight places, on this PC.
+- **Saved** in Overclocked DEV as version 177 (02:51), after the owner's approval. Not published.
+
+### The seven ability models of Loop and Banner are in the game (02:32)
+
+- **Uploaded** to the Overclocked Team group, as the owner approved. All seven passed Roblox's moderation. The IDs are in [assets.md](assets.md).
+- **In Overclocked DEV:** they replace all temporary shapes: the tape, the folded sign, the felt and the small dome in the hand, and the tape, the sign, the felt and the dome on the map. The projections of the tape and the felt use them too, and that of the dome when seen from inside. Those of the sign and the dome from outside stay simple shapes of the same size.
+- **Changed:** `Code/Tools/build_ability_objects.luau` makes them all. `build_ability_standins.luau` is deleted. `FieldView`, `LoopView`, `BannerView`, `AbilityPreview` and `WeaponModels` use the models and the holds from the Blender session.
+- **Tested with three players:** every hold in first person and as others see it, the projections, a real shot at the cross (closes the sign) and just below it (does nothing), and a new round, which clears everything. Nobody can look into the dome, also with the camera inside its wall. 60 frames per second, no script errors, all 106 scripts load.
+- **Looked at from the last check:** the tape is small but visible at 30 studs, dark clothes stand out against the sign and the dome because of the outline, and the felt stays inside its border.
+- **Tested on** Galaxy A06, iPad, Xbox and the handheld, see [devices.md](devices.md).
+- **Saved** in Overclocked DEV as version 174 (02:33), after the owner's approval. Not published.
+
+### The seven ability models of Loop and Banner are checked (02:21)
+
+- **Approved** the delivery for `Blender/requests/023-loop-banner-objects.md`: `undo_tape`, `popup_folded`, `mute_felt`, `incognito_small`, `popup_sign`, `mute_field` and `incognito_dome`. I measured the files again and looked at the overview and the seven sheets with pictures of the game.
+- **To watch in the game:** the tape from 30 studs, dark clothes in front of the sign and inside the dome, and the plates of felt that stick out past the border.
+- **Not uploaded yet.** The owner has to approve that first, so the temporary shapes stay for now.
+
+### Blender: the seven ability models of Loop and Banner are finished (02:25)
+
+- **New for the hand:** `undo_tape` (894 triangles), `popup_folded` (840), `mute_felt` (896) and `incognito_small` (898). Each report has the hold for the game.
+- **New for the map:** `popup_sign` (1,460, with the cross as its own mesh), `mute_field` (80, 80 and 96) and `incognito_dome` (1,774). They are for `Blender/requests/023-loop-banner-objects.md`.
+- **Measured on the exported files:** the sign is exactly 14 × 12 studs with its cross at x = −5.7, z = 8.7. The dome lies between 20.004 and 20.590 studs from its middle. No line of sight passes through either of them.
+- **New overview:** `Blender/models/ability_objects_12/` shows all twelve objects for the hand at true size and as outlines.
+- **New in the tools:** `oc/screens.py` measures signs and domes. `InHand` can show objects that float above the hand or lie on the ground, and `Field` shows two fields next to each other. The color check now understands "the accent" in a request.
+- **Checked:** all seven scripts give exactly the same files again, eleven of the twelve self tests pass, and the 949 older files in `Blender/models/` are unchanged. The twelfth, `area`, was not run, because nothing it is meant for changed.
+- **Not checked:** how they look in Studio. Nothing was uploaded.
+
+### The 13 sounds of Loop and Banner are in the game (02:05)
+
+- **Uploaded** to the Overclocked Team group, as the owner approved. The IDs are in [assets.md](assets.md).
+- **They play in Overclocked DEV:** the tape of Undo, going back and a broken tape, Kick, the start, the health and the end of Refresh, a sign that opens and closes, and the start and end of Mute and Incognito. The code is in `AbilitySounds` and `LoopView`, the volumes and distances in `SoundConfig`.
+- **New:** the server sets `RefreshedAt` on Loop at each elimination during Refresh, so its sound also plays when his health was full.
+- **Fixed while testing:** a dome placed on the felt of Mute made no sound for anyone. Mute and Incognito are now always heard.
+- **Tested** with three players and on Galaxy A06, iPad, Xbox and the handheld, see [ability-sounds.md](ability-sounds.md#the-full-set-of-loop-and-banner) and [devices.md](devices.md). No script errors, and all 106 scripts load.
+- **Saved** in Overclocked DEV as version 172 (02:09), after the owner's approval. Not published.
+
+### The full set of sounds for Loop and Banner is made (01:50)
+
+- **The owner chose** Undo A (cassette), Kick B (air cannon), Refresh B (workout tape), Pop-up A (folding screen), Mute B (piano) and Incognito C (bell jar).
+- **New:** `Audio/make_loop_banner_sounds.py` makes the 13 files in `Audio/sounds/`, and `Audio/sounds/listen_loop_banner.html` to listen to them. Volumes and proposed distances are in [ability-sounds.md](ability-sounds.md#the-full-set-of-loop-and-banner).
+- **Rounded off:** two peaks that would go above full volume in the game.
+- **Changed:** `Audio/make_ping_patch_sounds.py` now has one function that writes any set, `write_set`. All 108 files that were in `Audio/sounds/` stayed exactly the same.
+- **Not uploaded yet.** The owner has to approve that first.
+
+### Ability models requested and trial sounds made for Loop and Banner (01:40)
+
+- **Requested** from the Blender session, as the owner asked: seven models in `Blender/requests/023-loop-banner-objects.md`. Four are for the hand (tape, folded sign, piece of felt, small dome) and three are for the map (the sign, the felt and the dome). Kick and Refresh need none.
+- **New trial sounds:** three versions for each of the six abilities, made by `Audio/trial_loop_banner.py`. Listen in `Audio/trial_loop_banner/listen.html`. They are described in [ability-sounds.md](ability-sounds.md#loop-and-banner).
+- **Made again after measuring:** two Kicks and a snapping rope that were like gunshots, an ending that was like Redline, and sounds that were too low for small speakers.
+- **Changed:** `Audio/trial_ping_patch.py` now has one function that writes any trial, `write_trial`. Its own 19 files stayed exactly the same.
+- **Not uploaded,** and nothing changed in the game. The owner chooses one letter per ability first.
+
+### The abilities of Loop and Banner can be played (01:33)
+
+- **New for Loop:** Undo (a tape he returns to), Kick (pushes players and thrown abilities away) and Refresh (health and a full magazine for each elimination).
+- **New for Banner:** Pop-up (a sign that closes when someone shoots its cross), Mute (no sound on the felt, except the bomb) and Incognito (a dome nobody can look through).
+- **Both can be chosen.** The agent menu now has a second row. All six abilities use temporary objects from `Code/Tools/build_ability_standins.luau`, and have no sounds of their own yet. Nothing was uploaded.
+- **New code:** `Server/Tapes`, `Client/LoopView` and `Client/BannerView`. `Client/FieldView` now draws both Coolant and Mute. The rules are in [technical-design.md](technical-design.md#loop-and-banner).
+- **Fixed during testing:** the push was 11 instead of 12 studs, Loop's glow was too dark to notice, the dome's projection couldn't be seen from inside it, and the strips of Kick stood up like planks against a ledge.
+- **Tested with three players** in the Basin, at the Quay and on site A, in warmup and in real rounds. No script errors. The dome costs no frames on this PC.
+- **Tested on devices:** Galaxy A06, iPad, iPhone 17 Pro, the handheld, and Xbox with an emulated controller. See [devices.md](devices.md).
+- **Not tested:** ten players, added ping, a real phone and a real controller. Whether Undo is too safe, the cross can be hit fairly and a silent defuse is fair, only shows in real matches.
+- **Saved** in Overclocked DEV as version 169, at 01:34 on 2026-12-26. Not published.
+
+### The Barrier wall is in the game (00:57)
+
+- **Uploaded** with the owner's approval: `barrier_wall` (`114958677229739`), for the Overclocked Team group. The original is in `ServerStorage.barrier_wall`.
+- **New:** a placed Barrier unfolds like a harmonica in 1 second, on the blows of its sound, and shows whole, damaged and nearly broken. `Client/WallView` uses the model and the temporary shapes are gone. `Code/Tools/build_ability_objects.luau` makes `ReplicatedStorage.EffectModels.Barrier`.
+- **Fixed:** Barriers and Firewalls go 2 studs into the floor instead of 1. In 12,216 placed walls around the Basin no opening is left on the ramp, where at least half a stud stays in the floor.
+- **Known:** four of those walls, one at each corner of the Basin, hang diagonally over the edge and leave an opening of at most 1 stud wide. It leads into a corner half a stud deep, so it is harmless and stays.
+- **Tested with three players:** solid at the moment it is flat, all three steps, bullets stopped (the player behind it kept 100 health), walking against it, breaking and walking through, the projection on the ramp, the Firewall, and a new round clears it. Ten walls at once cost no frames on this PC. No script errors.
+- **Tested on devices:** Galaxy A06 and iPad by tapping, Xbox and the handheld without a controller.
+- **Not tested:** ten players, added ping, a real phone and a real controller.
+- **Saved** in Overclocked DEV as version 163, at 01:00 on 2026-12-26. Not published.
+
+### The Barrier wall is checked (00:44)
+
+- **Delivered** by the Blender session for request 022: `Blender/models/barrier_wall/`. Four panels in three steps, with 1,402, 1,962 and 2,326 triangles.
+- **Checked again by the main session** on the exported file: exactly 6 × 10 studs and 0.8 deep, closed meshes, none of the lines tried from many angles passes through, and the front and back are the same.
+- **Looked at:** the three steps are clear from 50 studs and in gray, players stand out in front of the wall, and it clearly is the folded object from Patch's hand.
+- **For the game:** while the wall is folded tightly, parts of the band cut into the next panel, so the unfolding starts half open. Not tested in Studio yet.
+- **Not uploaded yet.** That waits for the owner's approval.
+
+### Blender: the standing Barrier wall is finished (00:50)
+
+- **Built** for request 022: `Blender/models/barrier_wall/barrier_wall.glb`, 6 x 0.8 x 10 studs, of which 2 are below the floor. It holds 12 meshes: four panels, each whole, damaged and nearly broken. The wall that is visible has 1,402, 1,962 or 2,326 triangles, and no mesh has more than 596.
+- **Measured on the exported file, for each step:** it fills the whole rectangle, nothing sticks out of the box, and none of 40,000 lines of sight passes. The accent covers 5.3 to 5.8% of each side. The back is the mirror image of the front, damage included.
+- **Changed after the first check:** cracks ran off the side and took a bite of 0.10 studs out of the outline at an angle. The dents looked like stars.
+- **Known limits:** the dents are soft from 50 studs, so the cracks show the difference between the steps. Folded together completely, the band and stitches cut into the next panel near the fold.
+- **New in the tools:** `oc/barrier.py` measures such a wall and makes the pictures of the steps and the folds, and `states=` in `Model` is for models with steps that stand in the same place. Described in `SUBAGENT.md` and `README.md`.
+- **Tested:** ten of the eleven parts of the selftest passed, including the new part `barrier`. That part ran again after its last check was added. `area` was not run, because nothing it uses has changed. `barrier_panels` made again in a copy gives exactly the same file, and no older model or palette has changed.
+- **Not checked:** how it looks and folds in Roblox Studio. Nothing was uploaded.
+
+### The 12 sounds of Ping and Patch are in the game (00:38)
+
+- **Uploaded** to the Overclocked Team group, with the owner's approval. The numbers are in [assets.md](assets.md#sounds). Roblox was still reviewing all 12 right after the upload, but they already play.
+- **In the game:** `Shared/Config/SoundConfig` has their numbers and measured volumes. No other code had to change.
+- **Tested with three players:** all 12 play once, at the right moment and only for the right players. A new round stays silent. There were no script errors.
+- **Tested on devices:** small phone and tablet by tapping, console and handheld screens without a controller.
+- **Checked:** one test player heard everything much quieter. That is the 35% volume an earlier test saved, so saving the volume works.
+- **Saved** at the owner's request at 00:39, as version 160 of Overclocked DEV. Not published.
+
+### The 12 sounds of Ping and Patch are finished (00:28)
+
+- **Chosen by the owner:** Pulse A (Sonar), Jolt B (Phone), Packet Loss C (Pulse wave), Tripwire B (Shop bell), Barrier A (Steel panels) and Firewall B (Grid).
+- **Made:** 12 files in `Audio/sounds/`, by the new script `Audio/make_ping_patch_sounds.py`. `listen_ping_patch.html` in that folder plays them. The 92 older files stayed the same.
+- **Jolt** is 1.5 decibels quieter than in the trial, because it would have needed more volume than any other sound in the game.
+- **Checked:** nothing clips or stops abruptly, all are audible on small speakers, and a second run gives the same files. Volumes and lengths are in [ability-sounds.md](ability-sounds.md#the-full-set-1).
+- **Not uploaded yet,** so the abilities are still silent in the game.
+
+### Request for the standing Barrier wall (00:10)
+
+- **Requested** from the Blender session, at the owner's request: `Blender/requests/022-barrier-wall.md`. It asks for the folded panels from Patch's hand as a wall of 6 studs wide and 8 high, plus 2 studs below the floor.
+- **Three steps:** whole, damaged and nearly broken, clear from 50 studs and without relying on color.
+- **Rules for fair play:** it fills exactly the box that stops bullets and players, nobody can look through it, and both sides look the same.
+- **Four separate panels,** so the game can fold it out like a harmonica instead of letting it grow out of the floor.
+- **Found:** the wall goes 1 stud into the floor now, which is not enough on the ramp into the Basin. Placed along the slope, it leaves an opening of up to half a stud under one end. This was 4 of 7,041 measured places and directions on Boardwalk. `SINK` in `AbilityAim` becomes 2 together with the new model. The request first said 1 stud and was corrected within minutes.
+- **Until it is finished and approved,** the plain shapes stay in the game.
+
+### The six ability objects are uploaded and in Overclocked DEV (00:00)
+
+- **Approved by the project owner:** uploading the scanner, charge, antenna, spool, panels and roll of Ping and Patch, and putting them in the game.
+- **Uploaded** to the Overclocked Team group and approved by Roblox. The IDs are in [assets.md](assets.md).
+- **In the place:** they replace all plain blocks in the hand, and the thrown Pulse and Jolt. The new `Code/Tools/build_ability_objects.luau` makes them. It replaces `build_ability_standins.luau`, which is deleted.
+- **Changed:** `WeaponModels` has the holds that the Blender session measured. A scanner now sits 0.21 studs from the wall instead of 0.15, so its back lies on it.
+- **Tested with three players:** all six in first person and in the hands of others, and all six abilities used. The hands stay on the objects while looking up and down, crouching, running and throwing. Only with the Barrier, looking steeply up, is the hand 0.08 studs off, which isn't visible. No script errors.
+- **Devices:** Galaxy A06 (Pulse by tapping), iPhone 17 Pro, iPad, Xbox and the handheld, all without problems. The Xbox and handheld were tested without a controller, because no control changed.
+- **Still temporary:** the standing Barrier. The abilities have no sound yet.
+- **Saved** Overclocked DEV at the owner's request at 00:01, as version 157, with the six ability objects. Nothing was published.
+
 ## 2026-12-25
+
+### The new buckle of the Firewall roll is checked (23:51)
+
+- **Checked by the main session:** the buckle now reads as a buckle, up close and in first person. The size and the hold are the same as before, and the other five files did not change.
+- **All six ability objects are ready to upload.** They are not uploaded and not tested in the game. That needs the owner's approval.
+
+### Blender: a new buckle for the Firewall roll (23:51)
+
+- **Changed,** at the request of the main session: the buckle of `firewall_roll` is now an open frame without the bar across, a little wider and lower, with the strap showing through it. It no longer looks like an 8, also in first person.
+- **The same as before:** the size, the hold, `RightHold`, `View` and the rest of the shape. It has 884 triangles now, 12 fewer.
+- **Made again:** its export, sheets and report, and the sheet in `Blender/models/ability_objects/`. No other model file changed.
+
+### The six ability objects are checked (23:48)
+
+- **Checked by the main session:** the pictures and reports of request 021, and the six files, opened again in Blender. Sizes, triangles, centers and the agent palette match the request.
+- **Fine as they are:** the scanner, the charge, the antenna, the spool and the folded panels.
+- **Asked to change:** the buckle of `firewall_roll`, because it looks like the number 8 in first person.
+- **Not uploaded** and not tested in the game. That needs the owner's approval, once the buckle is changed.
+
+### Blender: the six ability objects of Ping and Patch (23:47)
+
+- **Made,** request 021: `pulse_scanner` (864 triangles), `jolt_charge` (868), `packet_loss_antenna` (656), `tripwire_spool` (876), `barrier_panels` (900) and `firewall_roll` (896), each in its own folder in `Blender/models/`. One mesh each, in the agent palette, with the origin in the center.
+- **All six next to the Strobe and Vapor canisters** at true size: `Blender/models/ability_objects/`. All eight outlines differ from the front, the side, behind and at an angle, also from 20 studs.
+- **Holds measured** on the real hands of Ping and Patch: every hold fits both. The lines for `RightHold` and `View` are in each `report.md`. `pulse_scanner` and `jolt_charge` also need their own turned `Carry`.
+- **New tools:** `oc/inhand.py` measures and shows a small object in the hand, `find_hold.py` looks for a natural hold, and `lineup(stand_up=True)` compares small objects. The instructions for the subagents and the README describe them.
+- **Found and fixed in the new tool:** a thin plate right through the fingers passed the check. It now gives an error, with a test for it. All six exports were measured again and pass.
+- **Not perfect:** around the wider objects there is a little space at the bent fingers, because the hands can't open. At 20 studs the details are gone and only the main shapes remain.
+- **Checked:** all self-tests except `area`, no faces inside out in the six exports, and none of the 885 older files in `Blender/models` changed. Not tested in Studio, not uploaded.
+
+### Trial sounds for the abilities of Ping and Patch (23:20)
+
+- **Made** at the owner's request: six abilities in three versions each, by the new `Audio/trial_ping_patch.py`, without recordings. Listen in `Audio/trial_ping_patch/listen.html`. The versions are described in [ability-sounds.md](ability-sounds.md#ping-and-patch).
+- **Each version plays every moment of its ability,** so six choices decide all 12 missing sounds.
+- **Made again after the first check:** a breaking Barrier was like a gunshot, one Jolt like the bomb, and some sounds of Pulse and Tripwire like a bullet, a bouncing Strobe, a shot or the menu.
+- **Checked:** no clipping, no abrupt ends, equal loudness between versions, the same files every time, and the page on a computer and a phone screen.
+- **Not uploaded** and not in the game. First the owner chooses.
+
+### Request for the six ability objects of Ping and Patch (22:54)
+
+- **Requested** from the Blender session, at the owner's request: `Blender/requests/021-ability-objects.md`. It asks for the scanner of Pulse, the charge of Jolt, the antenna of Packet Loss, the spool of Tripwire, the folded panels of Barrier and the roll of Firewall.
+- **The same objects as on their bodies,** larger and with more detail, in the agent palette. They have to differ by shape, because Ping's green and Patch's pink are weak with color blindness.
+- **Asked for as well:** how the hands of Ping and Patch hold each object, and where it sits in first person.
+- **Until they are finished and approved,** the plain blocks stay in the game.
+
+### The six new agent models are uploaded and in Overclocked DEV (21:24)
+
+- **Approved by the project owner:** uploading the models of Ping, Patch, Loop, Banner, Byte and Branch as they are. That includes Byte's barely visible tooth, and less accent than planned for Banner (3.4%), Branch (5.87%) and Byte (9.95%).
+- **Uploaded** to the Overclocked Team group and approved by Roblox. All six share one new color picture, the agent palette. The IDs are in [assets.md](assets.md).
+- **In the place:** six new bodies in `ServerStorage.AgentModels`, prepared like Surge and Haze. Players who choose Ping or Patch now have their own body. Nobody can choose Loop, Banner, Byte and Branch until their abilities are built.
+- **Found and fixed:** in the loaded files the root lay at the feet, 3.02 studs too low. It now sits where Surge's does. How to do this is in `assets.md`.
+- **Found and fixed:** the new agents were gray for a moment the first time. `ViewModel` now loads the colors of all agents when the game starts.
+- **Removed:** the plain avatar from `Spawner`, and the thinner arms from `ViewModel` that only it needed. The server now gives an error when it starts if an agent has no body.
+- **Tested with three players:** Ping and Patch in first person and seen by others, with a gun and with Pulse and Barrier in hand. Standing for all six. Running and crouching for Patch, Loop, Byte and Branch, and jumping for Byte and Branch. For this test only, players got the bodies that can't be chosen yet. Branch's coat opens with her legs. No script errors.
+- **Hits** with the AK47 on Branch's body: head eliminates, chest 40, leg and foot 34, just beside the head nothing. The boxes fit the new bodies about as closely as Surge and Haze.
+- **Devices:** Galaxy A06 (Ping chosen by tap), iPad, Xbox and handheld screens, all without problems. The Xbox and handheld were tested without a controller, because no control changed.
+- **Outlines:** a friendly and an enemy Patch are easy to tell apart, close by and at 35 studs.
+- **Not tested:** ten players at once, a real phone or console, and running for Ping and Banner.
+- **Saved** Overclocked DEV at the owner's request at 22:52, as version 154, with the six new agent models. Nothing was published.
+
+### The models of Byte and Branch are finished (19:46)
+
+- **Delivered** by the Blender session, request 020: `Blender/models/byte/` (8,250 triangles), `Blender/models/branch/` (8,206), and the sheet in `Blender/models/agents/`, now with all eight agents. That completes the six models the owner asked for.
+- **Checked by the main session:** the overview, the faces, the grip on the AK47 and Branch's poses in the pictures, and both FBX files. The skeleton and the names of the parts are the same as Surge's, and every part follows only its own bone.
+- **Open, for the owner:** the tooth in Byte's smile is much smaller than in the approved proposal, because a clear tooth together with round glasses came close to an old, hurtful caricature of Asian people. The accent of Byte (9.95%) and Branch (5.87%) is below the planned 10 to 15%.
+- **Known limit:** Branch's coat consists of two halves, one on each leg. They open while she runs or crouches.
+- **Not uploaded** and not in the game yet. That needs the owner's approval.
+
+### Blender: Byte and Branch are finished (19:47)
+
+- **New models for request 020:** `Blender/models/byte/` (8,250 triangles) and `Blender/models/branch/` (8,206 triangles), each with an FBX, a GLB, preview sheets and a report. All automatic checks pass. Nothing is uploaded yet.
+- **The sheet with agents** in `Blender/models/agents/` now shows all eight agents.
+- **Improved after the first version:** the smile, face, hair and key of Byte, and the headscarf, coat and shoulders of Branch. Her headscarf looked like a diving hood and is now draped cloth with folds, also at the back.
+- **Below the target:** Byte has 9.95% accent. Branch has 5.87% accent and 7.17% skin, because only her face and hands are bare. The main session still has to agree.
+- **Known limits:** in a black outline from behind, Byte's key and the roof of Branch's greenhouse don't show. Byte is recognizable there by his knot, and Branch by her headscarf and coat. In color both are clear.
+- **Not changed:** all other finished models are exactly the same files as before.
+
+### The models of Loop and Banner are finished (18:59)
+
+- **Delivered** by the Blender session, request 019: `Blender/models/loop/` (9,300 triangles), `Blender/models/banner/` (8,768), and the sheet in `Blender/models/agents/`, now with six agents.
+- **Checked by the main session:** the overview, the faces and the grip on the AK47 in the pictures, and both FBX files. The skeleton and the names of the parts are the same as Surge's, and every part follows only its own bone.
+- **Open, for the owner:** Banner's accent covers 3.4% of her instead of the planned 10 to 15%. She looks like the approved sketch. More would need larger splashes of paint, which looked like camouflage, or accent on other parts.
+- **Different from the request:** as black outlines from behind, Loop's reels and Banner's sign hardly show, and from 100 studs Loop looks a lot like Surge there. In color they are easy to tell apart.
+- **Not uploaded** and not in the game yet. That needs the owner's approval.
+
+### Blender: Loop and Banner are finished (19:00)
+
+- **New models for request 019:** `Blender/models/loop/` (9,300 triangles) and `Blender/models/banner/` (8,768 triangles), each with an FBX, a GLB, preview sheets and a report. All automatic checks pass. Nothing is uploaded yet.
+- **The sheet with agents** in `Blender/models/agents/` now shows six agents. Haze stands between Loop and Banner, to compare them.
+- **Improved after the first version:** the shoulders of both, the freckles, hair and trouser stripe of Loop, and the waist, braid and brush of Banner. Her large splashes of paint looked like a camouflage pattern and are now few and small, as in the sketch.
+- **Below the target:** Banner has 3.4% accent instead of at least 10%. The main session agreed to less than 10%, but with an estimate of 7%.
+- **Known limits:** in a black outline from behind, the reels of Loop are only two bumps, and the sign of Banner shows only two small corners. In color both are clear.
+- **Not changed:** all other finished models are exactly the same files as before.
+- **Started:** Byte and Branch, request 020.
+
+### The models of Ping and Patch are finished (18:35)
+
+- **Delivered** by the Blender session, request 018: `Blender/models/ping/` (9,120 triangles), `Blender/models/patch/` (8,692), the second palette `Blender/tools/agent_palette.png`, and a sheet with four agents in `Blender/models/agents/`.
+- **Checked by the main session:** the overview, the faces, the poses and the grip on the AK47 in the pictures, and both FBX files. The skeleton and the names of the parts are the same as Surge's, and every part follows only its own bone.
+- **Different from the request:** as a black outline from behind, only the tallest of Ping's three bars shows, and Patch's roll barely sticks out. The roll is mostly pink, with a small gray middle.
+- **Not uploaded** and not in the game yet. That needs the owner's approval.
+
+### Blender: Ping and Patch are finished (18:35)
+
+- **New models for request 018:** `Blender/models/ping/` (9,120 triangles) and `Blender/models/patch/` (8,692 triangles), each with an FBX, a GLB, preview sheets and a report. All automatic checks pass. Nothing is uploaded yet.
+- **The sheet with agents** in `Blender/models/agents/` now shows Surge, Haze, Ping and Patch, also as outlines from 100 studs.
+- **Improved after the first version:** straps that sank into the jackets, the brows and headband of Ping, and the cap, stitches, shoulders and hair of Patch.
+- **Known limits:** in a black outline from behind, only the tallest of the three bars of Ping shows, and the roll of Patch sticks out only a little. In color both are clear. The roll of Patch has more accent and less Gunmetal than the sketch, to reach 10% accent.
+- **Not changed:** all other finished models are exactly the same files as before.
+- **Started:** Loop and Banner, request 019. What went wrong with Ping and Patch at first is now in `Blender/tools/SUBAGENT.md`.
+
+### Blender: a second palette for the new agents (17:57)
+
+- **New file for request 018:** `Blender/tools/agent_palette.png`, for the six new agents and the things they hold. It has 85 of 256 places in use. `Blender/tools/README.md` describes it.
+- **The shared palette did not change:** the file is exactly the same. With the changed tools, the script of Haze still gives exactly the same model.
+- **New preview:** each new agent gets a sheet with the AK47 in both hands, placed as the game does it, including the first-person view.
+- **Repaired:** the self-test of the area tools. One case still looked for a wall piece that request 014 removed from Nets, and the cases for the known fault of the crane only worked by luck. Finished models and the checks themselves did not change.
+- **Started:** the models of Ping and Patch.
+
+### The abilities of Ping and Patch (17:45)
+
+- **Built,** at the owner's request: Pulse, Jolt and Packet Loss for Ping, and Tripwire, Barrier and Firewall for Patch, with the values of the approved proposals. All six have the confirmation phase with an aqua projection. If a place isn't possible, the text says so and the charge stays.
+- **Marks** of scanned enemies stand still for 2 seconds, on the screen and on the minimap, only for the team that made them.
+- **New setting:** "Shaking view", to switch off the shaking of Jolt. The slowing and inaccuracy stay.
+- **Agent menu:** a button for each of the four agents, and below them the abilities of the agent under the mouse, the selection of a controller or the last tap.
+- **Ability buttons:** a cross and the time while they are silenced, and the time until Pulse comes back.
+- **New code:** `Server/AbilityParts`, `Server/ThrownAbilities`, `Server/Tripwires`, `Server/Targets`, and `Client/ThrownView`, `WallView`, `WireView`, `WaveView`, `Marks`, `ViewShake` and `Shapes`. `Client/StrobeView` is deleted, because `ThrownView` replaces it. `AbilityEffects`, `AbilityAim`, `AbilityPreview` and `AbilityHud` are largely rewritten.
+- **Temporary:** eight block models made by the new `Code/Tools/build_ability_standins.luau`, in `AbilityModels` and `EffectModels`. The new abilities are silent, and Ping and Patch have a plain body until their models are finished.
+- **Changed after testing:** Jolt now reaches over a curb, its projection is a dashed ring instead of a disc that filled the screen, marks are drawn on the screen because labels stayed invisible, the glow of Ping's gear is greener than the projections, and the cross no longer hides the text.
+- **Tested** with a server and three players, and on PC, iPhone 17 Pro, Galaxy A06, iPad and Xbox. No errors. The results and what was not tested are in `technical-design.md` and `devices.md`.
+- **Saved** Overclocked DEV at the owner's request at 17:56, as version 151. Nothing was published.
+- **Updated:** `technical-design.md`, `devices.md`, `agents.md`, `agent-ping.md`, `agent-patch.md`, `game-design.md` and `ability-sounds.md`.
+
+### Six new agents approved, and their models requested (17:13)
+
+- **Approved by the project owner:** the looks and abilities of Ping, Patch, Loop, Banner, Byte and Branch, including healing (Branch) and fake sounds (Byte). Nothing of it is built yet.
+- **Requested** from the Blender session, in this order: `018-ping-patch.md`, `019-loop-banner.md` and `020-byte-branch.md`. Each request is delivered on its own. The rules for all six are in the first one.
+- **A second palette** for these six agents. The shared one has 15 free places, and they need about 40 new tones. Finished models don't change.
+- **New colors** in `art-direction.md`: four accents and ten clothing colors.
+- Updated `agents.md`, the six agent documents, `game-design.md` and `art-direction.md`.
+
+### Proposals for the last four agents (17:10)
+
+- **Asked by the project owner,** before going further with Ping and Patch.
+- **New documents:** `agent-loop.md` (Duelist), `agent-banner.md` (Controller), `agent-byte.md` (Initiator) and `agent-branch.md` (Sentinel), each with the look, three abilities with first values, how to counter them, and a sketch. All are proposals. Nothing is built, and no models have been requested.
+- **New overview:** `agents.md` compares all eight agents by home, role, abilities, outline and color, with a picture of the six new ones (`agents-overview`).
+- **Checked by calculation:** four new accents and six new clothing colors, for normal vision and three kinds of color blindness. Haze and Banner, and Patch and Loop, come close with color blindness, so every agent also has their own outline.
+- **Corrected** in `agent-patch.md`: one Barrier covers about half of an opening on Boardwalk, not all of it.
+- Updated `game-design.md` and `art-direction.md` with links to the overview.
+
+### Proposal for Ping and Patch, and the place is saved (17:00)
+
+- **Saved** Overclocked DEV at the owner's request, as version 145, with the sounds of the bomb, the rounds and the menus. Nothing was published.
+- **New documents:** `agent-ping.md` and `agent-patch.md`, each with the look, the three abilities with first values, how to counter them, and a sketch (`agent-ping-sketch` and `agent-patch-sketch`, as `.png` and `.svg`). Both are proposals. Nothing is built, and no model has been requested.
+- **Checked by calculation** for normal vision and three kinds of color blindness: the four new clothing colors stand out from all walls. Ping's light green and Patch's pink come close to other colors with a meaning, so no ability may depend on them alone. Ten other greens for Ping were not better.
+- Updated `art-direction.md` and `game-design.md` with links to the proposals.
+
+### The sounds of the bomb, the rounds and the menus play in the game (16:55)
+
+- **Uploaded** with the owner's approval: all 18 sounds, to the group Overclocked Team. The IDs are in `assets.md`. Roblox was still reviewing them at that moment, but they already play.
+- **Connected** in `SoundConfig`, so they are no longer silent.
+- **Tested** with three players: planting, the beep, half a defuse and the rest, the blast, picking up the bomb, and winning and losing a round and a match. The menus on PC, iPhone 17 Pro and Xbox, including buying with a controller. No errors.
+- Updated `match-sounds.md`, `assets.md`, `technical-design.md` and `devices.md`.
+
+### The full set of sounds for the bomb, the rounds and the menus is made (16:48)
+
+- **Chosen by the project owner:** Alarm clock for the beep, Explosion for the blast, Soft tones for the menus and Arcade for the end of a round.
+- **Made:** 18 files in `Audio/sounds/`, by the new script `Audio/make_match_sounds.py`. `listen_match.html` in that folder plays them. The 74 older files stayed the same.
+- **Changed:** the 18 sounds in `SoundConfig` have their calculated loudness. They are still silent, because nothing is uploaded yet.
+- Updated `match-sounds.md` and `technical-design.md`.
+
+### Trial sounds for the bomb, the menus and the rounds (16:45)
+
+- **Made:** three versions each of the bomb's beep, the blast, the menus and the end of a round, in `Audio/trial_match/`, by the new script `Audio/trial_match.py`. `listen.html` in that folder plays them. The owner still has to choose. Nothing was uploaded.
+- **Code ready, still silent:** 18 new sounds in `SoundConfig` without a file, and the new scripts `Client/MatchSounds` and `Client/UseSounds`. `UseSounds` also took over the sound of capturing an orb from `OrbView`.
+- **Changed:** `BombView` beeps with its light. `OpenMenu`, `BuyMenu`, `AbilityHud` and `SettingsMenu` play the menu sounds. `OpenMenu.Open` opens a menu without a sound.
+- **Tested** with stand-ins: twice with three players, and the menus on PC, iPhone 17 Pro and Xbox. No errors.
+- **Fixed during the test:** the scoreboard that opens by itself after a match made the menu sound.
+- **New document:** `match-sounds.md`. Updated `technical-design.md`, `movement-and-gun-sounds.md` and `devices.md`.
+
+### Overclocked DEV is saved with the minimap (16:33)
+
+- **Saved** at the owner's request, as version 140. Nothing was published.
+
+### Minimap (16:32)
+
+- **Minimap** at the top left, with the whole map, you, your teammates, the bomb and the enemies your team sees. Your own side is always at the bottom. New script `Client/Minimap`. It is drawn from the plan of the map, so nothing was uploaded.
+- **Enemies** only show while a living player of your team has them on screen. Walls, smoke, void walls and being blinded hide them, and they fade one second after the last sight. New on the server: `Server/Spotting`.
+- **Bomb:** attackers see who carries it and where it was dropped. Defenders see it once it is planted.
+- **New:** `Config/MapPlan` with the floors and the cover. `build_map.luau` checks that it matches the plan in `Docs/maps`. All 58 shapes match.
+- **Changed after the first tests:** the letters A and B were hidden behind the cover, the cover was too light next to the white dot, and the map was too small on a tablet.
+- **Changed for it:** on touch, the text about overtime is shorter, so it fits next to the minimap.
+- **Tested** with three players and on PC, two phones, a tablet, Xbox and a handheld, the last two with a controller. No errors from our code. Not tested with ten real players.
+- Updated `technical-design.md`, `devices.md`, `art-direction.md` and `game-design.md`.
+
+### Overclocked DEV is saved with the elimination feed and scoreboard (shortly after 16:21)
+
+- **Saved** at the owner's request, as version 138. Nothing was published.
+
+### Elimination feed and scoreboard (16:21)
+
+- **Elimination feed** at the top right: who eliminated whom, with which weapon, and whether it was a hit on the head. New script `Client/EliminationFeed`. The weapon pictures are made from the models in the game, so nothing was uploaded.
+- **Scoreboard** with eliminations, deaths and assists of both teams, and the credits of your own team. Hold Tab on a keyboard, or use the menu button on other devices. It opens by itself at the end of a match. New script `Client/Scoreboard`, and a fourth button SCORE in `Client/OpenMenu`.
+- **New on the server:** `Server/Scores` counts. An assist needs 40 damage. That number was chosen by the main session and can be changed in `MatchConfig`.
+- **The player list of Roblox is off,** because it also uses Tab.
+- **Changed after the first test:** lighter blue for small names, because the ally blue was too dark to read. The name of the Tab key was missing in texts. On a phone, the feed moves aside for the round messages and the reload button.
+- **Tested** with three players and on PC, two phones, a tablet, Xbox and a handheld, with the input of each. No errors from our code. Not tested with ten real players.
+- Updated `technical-design.md`, `devices.md`, `art-direction.md` and `game-design.md`.
+
+### Overclocked DEV is saved with the elimination effect (16:07)
+
+- **Saved** at the owner's request, as version 136. It includes the elimination effect. Nothing was published.
+
+### An eliminated player breaks up into squares and sparks (16:03)
+
+- **New:** an eliminated player breaks up into small squares and sparks in the colors of their agent, gone after 0.7 seconds. New script `Client/Eliminations`, a new effect in `Client/Effects`, and effect colors for each agent in `Config/Agents`. The practice targets of warmup do the same.
+- **Your own elimination** shows just in front of you. The first version was around the camera and you saw almost nothing of it.
+- **The body stops at once** on the server and blocks nobody. Before, it fell over, could be in the way and hid part of a dropped bomb. That known problem is solved.
+- **Found and fixed during the test:** the Humanoid turned the collisions of the stopped body back on, so an unseen body would have blocked players.
+- **Haze's sparks** were pink because of the glow, so sparks have their own darker color.
+- Removed the code in `Client/BodyPose` that restored the joint limits for falling over.
+- **Tested** with three players: a real shot, walking and shooting through an eliminated body, the bomb blast, a reset, the next round and warmup. Also alone on a small phone, tablet, handheld and Xbox in the device simulator, and on PC. No errors in the console. Ten at once took 14 ms to make on this computer; a real phone was not tested.
+- Updated `technical-design.md` and `art-direction.md`.
 
 ### Overclocked DEV is saved (15:44)
 

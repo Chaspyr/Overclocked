@@ -214,7 +214,7 @@ function HeldWeapons.Update(shapes: { [BasePart]: BodyShape.State })
 			end
 		end
 
-		-- An eliminated player falls over, so nothing may hold the body up.
+		-- The body of an eliminated player is hidden, see Eliminations.
 		if (root:GetAttribute("Health") or 0) <= 0 then
 			removeBody(entry)
 			continue

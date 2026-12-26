@@ -1,15 +1,15 @@
 --!strict
 -- Spawns characters. Match decides who spawns, when and where.
--- Agents with a model in ServerStorage.AgentModels get their own body. The others share one plain avatar.
+-- Every agent has a body in ServerStorage.AgentModels, named after the agent's id.
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
--- TEMPORARY: makes the plain avatar stand as high as Surge, so nobody sees over cover that others can't.
--- The hitboxes expect this height too. Remove it once every agent has a model.
-local PLAIN_HIP_HEIGHT = 2.02
+local AbilityConfig = require(ReplicatedStorage.Shared.Config.AbilityConfig)
+local AgentConfig = require(ReplicatedStorage.Shared.Config.Agents)
 
 -- Some walls of the map stop only players. They belong to a collision group that only touches this one, so shots
 -- and thrown things pass through. Code/Tools/build_map.luau makes both groups.
@@ -36,9 +36,8 @@ function Spawner.IsLoading(player: Player): boolean
 	return loading[player] == true
 end
 
-local function modelFor(player: Player): Model?
-	local models = ServerStorage:FindFirstChild("AgentModels")
-	return models and models:FindFirstChild(player:GetAttribute("Agent") or "") :: Model?
+local function modelFor(player: Player): Model
+	return ServerStorage.AgentModels[player:GetAttribute("Agent") or AbilityConfig.DefaultAgent]
 end
 
 -- Roblox's own animation scripts, taken from a plain avatar because they only come with those.
@@ -71,17 +70,19 @@ local function calmJump(scripts: Instance)
 	end
 end
 
-local function spawnModel(player: Player, template: Model, at: CFrame)
+local function spawnModel(player: Player, at: CFrame)
 	local scripts = animate()
 	if player.Parent == nil then
 		return
 	end
-	local character = template:Clone()
+	-- Only now, because the player can get another agent while the scripts load.
+	local character = modelFor(player):Clone()
 	character.Name = player.Name
 	calmJump(scripts)
 	scripts.Parent = character
 	local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
 	humanoid.DisplayName = player.DisplayName
+	humanoid.UseJumpPower = false
 	character:PivotTo(at)
 	joinPlayerGroup(character)
 
@@ -103,14 +104,7 @@ function Spawner.Spawn(player: Player, at: CFrame): Model?
 	end
 
 	loading[player] = true
-	local template = modelFor(player)
-	local ok, problem = pcall(function()
-		if template then
-			spawnModel(player, template, at)
-		else
-			player:LoadCharacterWithHumanoidDescriptionAsync(Instance.new("HumanoidDescription"))
-		end
-	end)
+	local ok, problem = pcall(spawnModel, player, at)
 	loading[player] = nil
 
 	local character = player.Character
@@ -120,24 +114,15 @@ function Spawner.Spawn(player: Player, at: CFrame): Model?
 		end
 		return nil
 	end
-	local humanoid = character:WaitForChild("Humanoid", 5) :: Humanoid?
-	if humanoid then
-		humanoid.UseJumpPower = false
-		if template == nil then
-			humanoid.HipHeight = PLAIN_HIP_HEIGHT
-			calmJump(character:WaitForChild("Animate"))
-		end
-	end
-	if template == nil then
-		joinPlayerGroup(character)
-		character:PivotTo(at)
-	end
 	return character
 end
 
 function Spawner.Start()
 	Players.CharacterAutoLoads = false
 	assert(PhysicsService:IsCollisionGroupRegistered(PLAYER_GROUP), "Build the map first, it makes the collision groups")
+	for id in AgentConfig do
+		assert(ServerStorage.AgentModels:FindFirstChild(id), `{id} has no body in ServerStorage.AgentModels`)
+	end
 end
 
 return Spawner

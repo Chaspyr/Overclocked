@@ -39,6 +39,13 @@ local USE_TEXTS: { [HoldUse.Kind]: string } = {
 
 local TouchControls = {}
 
+-- How much of the right side the weapons take, for what has to stay next to them.
+TouchControls.SlotsWidth = SLOT_WIDTH + 8
+-- The same for the buttons on the left.
+TouchControls.LeftWidth = 133
+-- How much larger the buttons are than on a phone.
+TouchControls.Growth = 1
+
 local function createButton(parent: Instance, name: string, textSize: number): TextButton
 	local button = Instance.new("TextButton")
 	button.Name = name
@@ -216,6 +223,8 @@ function TouchControls.Start()
 		place(scope, 0, -1.08, 0.78)
 		place(reload, -0.62, -1.75, 0.7)
 		local growth = math.min(size / PHONE_JUMP_SIZE, MAX_GROWTH)
+		TouchControls.Growth = growth
+		TouchControls.SlotsWidth = SLOT_WIDTH * growth + 8
 		fire.TextSize = FIRE_TEXT * growth
 		leftFire.TextSize = LEFT_FIRE_TEXT * growth
 		for _, button in { reload, crouch, walk, scope } do
@@ -225,11 +234,12 @@ function TouchControls.Start()
 		leftFire.Size = UDim2.fromOffset(60 * growth, 60 * growth)
 		walk.Position = UDim2.fromOffset(14 + 94 * growth, MENU_TOP + 50 + 30 * growth)
 		walk.Size = UDim2.fromOffset(50 * growth, 50 * growth)
+		TouchControls.LeftWidth = 14 + 119 * growth
 
 		local weapon = if root and alive then Loadout.Held(root) else nil
 		local ability = if root and alive then Loadout.Ability(root) else nil
 		local spectating = Spectator.Target ~= nil
-		local fireText = if spectating then "NEXT" elseif ability then string.upper(ability.Aim or "") else "FIRE"
+		local fireText = if spectating then "NEXT" elseif ability then string.upper(ability.Verb or ability.Aim or "") else "FIRE"
 		fire.Visible = alive or spectating
 		fire.Text = fireText
 		leftFire.Visible = alive

@@ -73,6 +73,7 @@ class Field:
     step: float                     # between the centers of two plates
     most: dict                      # most triangles per part name
     pieces: int = 24
+    beside: str = ""                # another field of the same kind, to compare with: "coolant_field"
 
     def grid(self):
         """The centers of the plates that fit inside the border whole, and of all plates with their center inside it."""
@@ -160,6 +161,37 @@ class Field:
         return ["", "## Pieces of the field", "", "Measured on the exported file, opened again. Sizes are X × Y × Z.", "",
                 "| | Measured | Request |", "|---|---|---|", *(f"| {a} | {b} | {c} |" for a, b, c in rows)] if rows else []
 
+    def _compare(self, s, lay_again):
+        """This field and another one next to each other, in color and in gray."""
+        import numpy as np
+        from .render import EYE
+        far, rand = self.outer + 1.5, random.Random(5)
+        for o in lay_again:
+            o.matrix_basis = Matrix.Translation((-far, 0, 0)) @ o.matrix_basis
+        other = {o.data.name.split(".")[0]: o for o, _ in s._bring(f"{self.beside}/{self.beside}.glb")}
+        for o in other.values():
+            o.hide_render = True
+        edge = next(o for n, o in other.items() if "edge" in n)
+        plates = [o for n, o in sorted(other.items()) if "plate" in n]
+        center = self._center([v.co for v in edge.data.vertices])
+        for k in range(self.pieces):
+            _copy(s, edge, Matrix.Translation((far, 0, 0)) @ Matrix.Rotation(2 * math.pi / self.pieces * k, 4, "Z") @ Matrix.Translation(-center)).name = "oc_field"
+        for c in self.grid()[1]:
+            o = rand.choice(plates)
+            _copy(s, o, Matrix.Translation((c.x + far, c.y, -min(v.co.z for v in o.data.vertices))) @ Matrix.Rotation(rand.randrange(6) * math.pi / 3, 4, "Z")).name = "oc_field"
+        s.dummy.location = (-far + 2.5, -2, self.plate_height)
+        around = [Vector((x, y, 0)) for x in (-2 * far, 2 * far) for y in (-far, far)]
+        views = [(f"NEXT TO {self.beside}, FROM ABOVE", s.fit((0, 0, 1), 2 * W, H, around, margin=1.0)), (f"NEXT TO {self.beside}, FROM 45 STUDS", s.eye((0, -45, EYE), (0, 0, 1), 2 * W, H, 40)),
+                 (f"NEXT TO {self.beside}, FROM 100 STUDS and 20 high", s.eye((0, -100, 20), (0, 0, 0), 2 * W, H, 20))]
+        for o in other.values():
+            bpy.data.objects.remove(o)
+        out = []
+        for title, q in views:                  # each picture is two panels wide
+            gray = np.repeat((q @ np.array([0.299, 0.587, 0.114])).round().astype(np.uint8)[..., None], 3, 2)
+            for t, p in ((title, q), (f"{title}, GRAY ONLY", gray)):
+                out += [(t, p[:, :W]), ("", p[:, W:])]
+        return out
+
     def pictures(self, s):
         from .render import EYE
         find = lambda part: next(o for o in s.visible if o.name.endswith(f"_{part}"))
@@ -192,6 +224,8 @@ class Field:
             if c not in whole:
                 lay(c)
         out.append((f"FROM ABOVE, all {len(every)} plates with their center inside", above()))
+        if self.beside:
+            out += self._compare(s, lay_again=[o for o in bpy.data.objects if o.name.startswith("oc_field")])
         s.dummy.hide_render = True
         s.floor.location.z = away
         for o in [o for o in bpy.data.objects if o.name.startswith("oc_field")] + [sand]:

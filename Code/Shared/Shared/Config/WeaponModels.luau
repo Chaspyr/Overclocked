@@ -49,6 +49,43 @@ local AROUND_CANISTER = CFrame.new(0.17, 0, 0.06) * CFrame.Angles(math.rad(80), 
 local RIFLE_STANCE = math.rad(-60)
 local PISTOL_STANCE = math.rad(-8)
 
+-- What the agents after Surge and Haze hold. The Blender session measured the hold and both places, so the
+-- fingers close around it and the sleeve stays out of it. The angles are in degrees, around Y, then Z, then X.
+local function turned(at: Vector3, y: number, z: number, x: number): CFrame
+	return CFrame.new(at)
+		* CFrame.Angles(0, math.rad(y), 0)
+		* CFrame.Angles(0, 0, math.rad(z))
+		* CFrame.Angles(math.rad(x), 0, 0)
+end
+local function inHand(rightHold: CFrame, view: CFrame, carryTurn: CFrame?): WeaponModel
+	return {
+		Action = "Ability",
+		Moves = {},
+		Kick = 0,
+		Stance = 0,
+		RightHold = rightHold,
+		View = view,
+		Carry = CFrame.new(0.65, -0.35, -0.95) * (carryTurn or CFrame.identity),
+		Swing = CFrame.new(-0.2, 0.35, -0.6) * CFrame.Angles(math.rad(-35), 0, 0),
+		CarrySwing = CFrame.new(-0.05, 0.3, -0.25) * CFrame.Angles(math.rad(-30), 0, 0),
+	}
+end
+
+-- Something small that floats above the open right hand, which is this far below its middle.
+local function aboveHand(distance: number): WeaponModel
+	return {
+		Action = "Ability",
+		Moves = {},
+		Kick = 0,
+		Stance = 0,
+		RightHold = turned(Vector3.new(0, -distance, 0.05), 0, -80, 90),
+		View = CFrame.new(0.95, -0.55, -1.9),
+		Carry = CFrame.new(0.6, 0, -1),
+		Swing = CFrame.new(0, 0.3, -0.3),
+		CarrySwing = CFrame.new(0, 0.25, -0.15),
+	}
+end
+
 local WeaponModels: { [string]: WeaponModel } = {
 	Bayonet = {
 		Action = "Knife",
@@ -244,18 +281,81 @@ local WeaponModels: { [string]: WeaponModel } = {
 		Swing = CFrame.new(0.05, 0.15, -0.3) * CFrame.Angles(math.rad(10), 0, 0),
 		CarrySwing = CFrame.new(0, 0.1, -0.15) * CFrame.Angles(math.rad(10), 0, 0),
 	},
-	-- A small void wall above the open right hand.
-	Blackout = {
+	Blackout = aboveHand(0.42), -- a small void wall
+
+	Pulse = inHand(
+		turned(Vector3.new(0.022, -0.228, -0.044), -113.4, -61.1, 7.6),
+		turned(Vector3.new(0.95, -0.75, -1.75), 76.5, 19.9, 59.2),
+		turned(Vector3.zero, 15, 0, 20)
+	),
+	Jolt = inHand(
+		turned(Vector3.new(0.131, -0.007, -0.218), 22.2, 4.5, 99.1),
+		turned(Vector3.new(0.95, -0.75, -1.75), -24, 0, 12),
+		turned(Vector3.zero, -24, 0, 0)
+	),
+	PacketLoss = inHand(
+		turned(Vector3.new(0.118, -0.154, -0.074), 20.6, -88, 105.5),
+		turned(Vector3.new(0.92, -0.6, -1.6), -20, 0, 0)
+	),
+	Tripwire = inHand(
+		turned(Vector3.new(0.143, 0.076, -0.082), -4, -26.4, 107.4),
+		turned(Vector3.new(0.95, -0.75, -1.75), 0, 0, 12)
+	),
+	Barrier = inHand(
+		turned(Vector3.new(0.054, -0.133, -0.159), 22.3, -2.1, 99.2),
+		turned(Vector3.new(0.95, -0.7, -1.75), -16, 0, 22)
+	),
+	Firewall = inHand(
+		turned(Vector3.new(0.137, -0.02, -0.067), -3.5, -24.3, 110.4),
+		turned(Vector3.new(1.02, -0.76, -2.05), 0, 0, 12)
+	),
+
+	Undo = inHand(
+		turned(Vector3.new(0.157, -0.133, -0.06), -78.7, -87.9, -4.5),
+		turned(Vector3.new(0.95, -0.72, -1.75), -15, 0, 15)
+	),
+	-- The right arm points the piston on Loop's wrist.
+	Kick = {
 		Action = "Ability",
 		Moves = {},
 		Kick = 0,
 		Stance = 0,
-		RightHold = CFrame.new(0, -0.42, 0.05) * CFrame.Angles(0, 0, math.rad(-80)) * CFrame.Angles(math.rad(90), 0, 0),
-		View = CFrame.new(0.95, -0.55, -1.9),
-		Carry = CFrame.new(0.6, 0, -1),
-		Swing = CFrame.new(0, 0.3, -0.3),
-		CarrySwing = CFrame.new(0, 0.25, -0.15),
+		RightHold = CFrame.Angles(math.rad(95), 0, 0),
+		View = CFrame.new(0.7, -0.75, -2) * CFrame.Angles(0, math.rad(8), 0),
+		Carry = CFrame.new(0.55, -0.25, -1.25),
+		Swing = CFrame.new(-0.05, 0.15, -0.5) * CFrame.Angles(math.rad(10), 0, 0),
+		CarrySwing = CFrame.new(0, 0.1, -0.2) * CFrame.Angles(math.rad(10), 0, 0),
 	},
+	PopUp = inHand(
+		turned(Vector3.new(0.186, -0.161, -0.057), -178.8, -145.6, -118.8),
+		turned(Vector3.new(0.95, -0.72, -1.75), -20, 9, 10)
+	),
+	Mute = inHand(
+		turned(Vector3.new(-0.065, -0.179, -0.031), -110.3, -113.9, -23.8),
+		turned(Vector3.new(0.95, -0.75, -1.75), -4, 0, -10),
+		turned(Vector3.zero, 15, 0, 0)
+	),
+	-- A small dome. Its ring would hide the fingertips if the hand were as close as below the void wall.
+	Incognito = aboveHand(0.47),
+
+	-- From its side, because its key covers the ears when it is seen from behind.
+	Mouse = inHand(
+		turned(Vector3.new(-0.109, -0.109, 0.055), -155, -52.5, -128.1),
+		turned(Vector3.new(0.95, -0.72, -1.75), -88, 0, 0)
+	),
+	Playback = inHand(
+		turned(Vector3.new(0.088, -0.233, -0.037), -38.9, -53.9, 45.7),
+		turned(Vector3.new(0.95, -0.72, -1.75), -6, 0, 0)
+	),
+	Multitask = inHand(
+		turned(Vector3.new(-0.063, -0.155, -0.038), 29.6, -0.1, 94.3),
+		turned(Vector3.new(0.95, -0.72, -1.75), -20, 0, 10)
+	),
+	Recovery = inHand(turned(Vector3.new(0.047, -0.262, -0.071), 6.2, -41.6, 98.7), CFrame.new(0.88, -0.72, -1.75)),
+	Tangle = inHand(
+		turned(Vector3.new(0.18, -0.042, -0.045), 12.6, -7.9, 98.5),
+		turned(Vector3.new(0.95, -0.72, -1.75), -15, 0, 0)
+	),
 }
 
 return WeaponModels

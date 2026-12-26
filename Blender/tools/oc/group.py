@@ -65,14 +65,19 @@ def _open(path):
     return meshes
 
 
-def lineup(title, names, holding=(), gap=2.5, width=900, height=900):
+def lineup(title, names, holding=(), gap=2.5, width=900, height=900, columns=3, far=100, stand_up=False):
     """Finished agents next to each other at true size, from the front, side and back, and as black outlines.
-    holding: a list of dicts as for group()."""
+    holding: a list of dicts as for group(). far: studs for the small outlines. stand_up: for objects with their origin in the
+    middle, so that they stand on the same ground. Then every outline shows them angled as well."""
     folder = Path(inspect.stack()[1].filename).resolve().parent
     bpy.ops.wm.read_factory_settings(use_empty=True)
     objects = {n: _open(folder.parent / n / f"{n}.glb") for n in names}
+    for group_ in objects.values() if stand_up else ():
+        low = min(p.z for o in group_ for p in render.world_points(o))
+        for o in group_:
+            o.matrix_basis = Matrix.Translation((0, 0, -low)) @ o.matrix_basis
     rest = {o: o.matrix_basis.copy() for group_ in objects.values() for o in group_}
-    studio = render.Studio(SimpleNamespace(kind="agent"), list(rest))
+    studio = render.Studio(SimpleNamespace(kind="group" if stand_up else "agent"), list(rest))
     views = (("FRONT", (0, -1, 0)), ("SIDE, from their own left", (1, 0, 0)), ("BACK", (0, 1, 0)))
 
     def stand(view):  # the first name on the left of the picture
@@ -86,14 +91,15 @@ def lineup(title, names, holding=(), gap=2.5, width=900, height=900):
         stand(view)
         panels.append((f"{label}: {order}", studio.fit(view, width, height, margin=1.06)))
     layer.material_override = studio.black
+    views += (("ANGLED", (-0.75, -1, 0.55)),) if stand_up else ()
     for label, view in views:
         stand(view)
         panels.append((f"OUTLINE, {label.lower()}", studio.fit(view, width, height, margin=1.06, background=(255, 255, 255))))
-    per_stud = 1080 / (2 * 100 * math.tan(math.radians(render.GAME_FOV / 2)))
+    per_stud = 1080 / (2 * far * math.tan(math.radians(render.GAME_FOV / 2)))
     for label, view in views:
         stand(view)
         small = studio.fit(view, 0, 0, per_stud=per_stud, background=(191, 224, 242))
-        panels.append((f"OUTLINE FROM 100 STUDS, {label.lower()}", render._enlarge(small, width, height)))
+        panels.append((f"OUTLINE FROM {far} STUDS, {label.lower()}", render._enlarge(small, width, height)))
     layer.material_override = None
     for label, view in (("ANGLED, front", (-0.5, -1, 0.25)), ("ANGLED, front, other side", (0.5, -1, 0.25)), ("ANGLED, back", (0.5, 1, 0.3))):
         stand(view)
@@ -101,7 +107,7 @@ def lineup(title, names, holding=(), gap=2.5, width=900, height=900):
     for one in holding:
         panels += _holding(studio, objects, folder.parent, width, height, **one)
     path = folder / f"preview_{folder.name}.png"
-    render.save_sheet(path, title, panels, 3)
+    render.save_sheet(path, title, panels, columns)
     print("oc> LOOK AT", path)
     sys.stdout.flush()
 

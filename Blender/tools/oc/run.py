@@ -53,7 +53,7 @@ def run(model, build):
         sheets = model.map.sheets(studio, folder, boxes) if model.map else studio.sheets(folder)
         studio.clean()
 
-    exports, picture = [], palette.FILE
+    exports, picture = [], model.picture
     if model.own_colors:
         picture = folder / f"{model.name}_colors.png"
         palette.write_own(picture)
@@ -129,7 +129,7 @@ def write_report(model, folder, result, sheets, exports):
         lines += [
             "| | Result | Request |", "|---|---|---|",
             f"| Size (width × depth × height, studs) | {' × '.join(f'{x:.2f}' for x in f['size']) if model.size else 'see Pieces'} | {want}{f', give or take {model.slack:.0%}' if model.slack else ''} |",
-            f"| Triangles | {f['total']:,} | {'see Pieces' if model.kit else f'at most {model.max_triangles:,}'} |",
+            f"| Triangles | {f['total']:,} | {'see Pieces' if model.kit else f'at most {model.max_triangles:,}' + (' per step' if model.states else '')} |",
             f"| Kind | {model.kind} | |",
             f"| Origin | {model.origin} | |",
             f"| Build rounds | {model.rounds} | |", "",
@@ -172,6 +172,7 @@ def write_report(model, folder, result, sheets, exports):
     lines += [f"- `{path.name}`: " + (("written and read back" if path.suffix == ".json" else "opened again in an empty scene, the same as the original")
                                        if ok else "NOT right, removed") for path, ok in exports] or ["- No export, because a check failed."]
     lines += [f"- `{model.name}_colors.png`: its own colors, also inside the export"] if model.own_colors else []
+    lines += ["- The colors come from the agent palette, `Blender/tools/agent_palette.png`, which is also inside the exports"] if model.palette == "agent" else []
     lines += [f"- `{p.name}`" for p in sheets]
     if result.errors:
         lines += ["", "## Failed checks", ""] + [f"- {t}" for t in result.errors]

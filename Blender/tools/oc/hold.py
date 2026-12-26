@@ -75,7 +75,15 @@ HOLDS = {
     "knife": dict(at=(-0.62, -0.85, 2.95), aim=(-6, 0, 16), twist=14, view=(-1.05, -1.65, -0.92), view_aim=(-24, 0, 17), right_hand=(-11, 20, 7), right_at=(0.01, 0, -0.015),
                   turns={"LeftUpperArm": (-40, 0, 10), "LeftLowerArm": (-95, 0, -35)}),
 }
+# The baseline guns, as the game holds them: WeaponModels.luau, HeldWeapons.luau, ViewModel.luau and build_guns.luau, turned into
+# Blender's directions. grip: where the origin of the game lies in the file
+GUNS = {
+    "ak47": dict(file="baseline_guns/ak47/ak47.fbx", grip=(0, 0.644, 0.7315), left=(0, -1.26, 0.15), right=((0, 0.04, -0.14), (-80, 0, 0))),
+}
+HOLDS["ak47"] = dict(at=(-0.10, -0.53, 3.23), twist=-60, view=(-0.72, -1.10, -0.61), left_hand=(0, 75, 35),
+                     left_elbow=(1.2, -0.6, -1.6), right_elbow=(-1.8, 0.4, -1.4))
 SHOULDERS = {"Left": (0.55, 0.1, -0.95), "Right": (-0.75, 0.15, -0.95)}  # seen from the camera, ViewModel.luau
+LOW_LEFT = {"Left": (0.1, 0.3, -1.6), "Right": SHOULDERS["Right"]}  # the same since the left forearm comes up from below, for GUNS
 EYE = 4.5
 VIEWS = (("from the front", (0.35, -1, 0.2)), ("from the left", (1, -0.35, 0.15)), ("from behind", (-0.6, 1, 0.45)))
 
@@ -92,23 +100,26 @@ def first_person(rig, kind, left, right=None):
     if left is not None:
         hands["Left"] = (Vector(left), h.get("left_hand", (0, 60, 0)), palm)
     for side, (at, turn, own) in hands.items():
-        torso = Matrix.Translation(eye + Vector(SHOULDERS[side]) - rig.joints[f"{side}UpperArm"])
-        parts |= arm(rig, side, torso, weapon @ at, aim @ _turn(turn), own, (0.6 if side == "Left" else -0.7, 0.2, -1), follow=True)
+        torso = Matrix.Translation(eye + Vector((LOW_LEFT if kind in GUNS else SHOULDERS)[side]) - rig.joints[f"{side}UpperArm"])
+        parts |= arm(rig, side, torso, weapon @ at, aim @ _turn(turn), own, (0.2, 0, -1) if side == "Left" and kind in GUNS else (0.6 if side == "Left" else -0.7, 0.2, -1), follow=True)
     return parts, weapon
 
 
-def pictures(studio, weapon, models, agent, kind, left, w, h, views=VIEWS, right=None):
-    """An agent holding the weapon, whose objects stand around the origin, and what this player sees. left: where the left hand holds."""
-    old, hidden = set(bpy.data.objects), {o: o.hide_render for o in bpy.data.objects}
-    rig = read_rig(fbx(models, agent))
-    bpy.ops.import_scene.gltf(filepath=str(Path(models) / agent / f"{agent}.glb"))
-    bpy.context.view_layer.update()
-    new = set(bpy.data.objects) - old
-    body = {}
-    for o in [o for o in new if o.type == "MESH"]:
-        rest = o.matrix_world.copy()
-        o.parent = None
-        body[o] = rest
+def pictures(studio, weapon, models, agent, kind, left, w, h, views=VIEWS, right=None, own=None):
+    """An agent holding the weapon, whose objects stand around the origin, and what this player sees. left: where the left hand holds.
+    own: the rig and the 15 objects of an agent that is in the scene already. Without it, the delivered files are opened."""
+    old, hidden, new, body = set(bpy.data.objects), {o: o.hide_render for o in bpy.data.objects}, set(), {}
+    if own:
+        rig, body = own[0], {o: o.matrix_basis.copy() for o in own[1]}
+    else:
+        rig = read_rig(fbx(models, agent))
+        bpy.ops.import_scene.gltf(filepath=str(Path(models) / agent / f"{agent}.glb"))
+        bpy.context.view_layer.update()
+        new = set(bpy.data.objects) - old
+        for o in [o for o in new if o.type == "MESH"]:
+            rest = o.matrix_world.copy()
+            o.parent = None
+            body[o] = rest
     tool = {}
     for o in weapon:
         copy = bpy.data.objects.new("oc_held", o.data)
@@ -132,7 +143,7 @@ def pictures(studio, weapon, models, agent, kind, left, w, h, views=VIEWS, right
     for label, view in views:
         out.append((f"{agent.upper()}, {label.upper()}", studio.fit(view, w, h, points, ortho=False, floor=True)))
     grip = Matrix.Translation((0, 0, -low)) @ held @ Vector(left if left and kind == "pistol" else (0, 0, 0))
-    near = [grip + Vector(d) * (0.75 if left and kind == "rifle" else 0.5) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    near = [grip + Vector(d) * (0.75 if left and (kind == "rifle" or kind in GUNS) else 0.5) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
     for label, view in (("LEFT", (1, -0.5, 0.2)), ("RIGHT", (-1, -0.6, 0.2))):
         out.append((f"THE GRIP, FROM THE {label}", studio.fit(view, w, h, near, ortho=False, fov=25)))
     parts, held = first_person(rig, kind, left, right)
@@ -144,6 +155,9 @@ def pictures(studio, weapon, models, agent, kind, left, w, h, views=VIEWS, right
         bpy.data.objects.remove(o)
     for o, was in hidden.items():
         o.hide_render = was
+    if own:
+        for o, rest in body.items():
+            o.matrix_basis = rest
     studio.floor.location = floor
     return out
 

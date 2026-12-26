@@ -2,11 +2,13 @@
 
 Run it after every change in Blender/tools/oc:
   & "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" --background --factory-startup --python-exit-code 1 --python "Blender\\tools\\selftest.py"
-Add  -- shapes, -- broken, -- export,  -- rig,  -- weapon,  -- map,  -- cloud,  -- game,  -- kit  or  -- area  to run one part. The parts can run at the same time.
+Add  -- shapes, -- broken, -- export,  -- rig,  -- weapon,  -- map,  -- cloud,  -- game,  -- barrier,  -- screens,  -- ground,  -- kit  or  -- area  to run one part. The parts can run at the same time.
 It writes only in the temporary folder of the computer.
 """
 import json
 import math
+import random
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -15,17 +17,21 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from oc import *
-from oc import agent, check, export, hold, palette, plan, rig
+from oc import agent, check, export, ground, hold, inhand, palette, plan, rig
 from oc.model import Moved, make_object, motion, read_request
 from oc.run import ROOT
 
-PARTS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["shapes", "broken", "export", "rig", "weapon", "map", "cloud", "game", "kit", "area"]
-if not PARTS or set(PARTS) - {"shapes", "broken", "export", "rig", "weapon", "map", "cloud", "game", "kit", "area"}:
+PARTS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["shapes", "broken", "export", "rig", "weapon", "map", "cloud", "game", "barrier", "screens", "ground", "kit", "area"]
+if not PARTS or set(PARTS) - {"shapes", "broken", "export", "rig", "weapon", "map", "cloud", "game", "barrier", "screens", "ground", "kit", "area"}:
     raise SystemExit(f"Unknown part in {PARTS}")
 failed = []
+
+
+AGENT_SPOTS = {"Ink": (0, 0, 32), "Cream Light": (160, 0, 32), "Pine Dark": (320, 0, 32), "Skin Olive Dark": (384, 32, 32), "Hair Brown": (288, 64, 32),
+               "Rust Light": (320, 64, 32), "Mulberry Dark": (224, 128, 32), "Ping": (256, 128, 32), "Byte Dark": (32, 160, 32), "Branch Dark": (128, 160, 32)}
 
 
 def fresh(**changes):
@@ -75,7 +81,7 @@ def test_shapes():
     # --- the palette file is what the color table says ---
     image = bpy.data.images.load(str(palette.FILE))
     px = image.pixels[:]
-    for name in palette.NAMES:
+    for name in palette.CELLS:
         u, v = palette.uv_center(name)
         i = (int(v * palette.SIZE) * palette.SIZE + int(u * palette.SIZE)) * 4
         if tuple(round(c * 255) for c in px[i:i + 3]) != palette.rgb(name) or palette.name_at(u, v) != name:
@@ -86,6 +92,28 @@ def test_shapes():
                        "Pine Light": (480, 288, 32), "Plum Dark": (256, 448, 32)}.items():
         if palette.CELLS[name] != spot:
             failed.append(f"palette {name} moved to {palette.CELLS[name]}")
+    # the agent palette: the picture is what the table says, tones shared by both are the same, and the first cells never move
+    image = bpy.data.images.load(str(palette.AGENT_FILE))
+    px = image.pixels[:]
+    for name in palette.AGENT_CELLS:
+        u, v = palette.uv_center(name, True)
+        i = (int(v * palette.SIZE) * palette.SIZE + int(u * palette.SIZE)) * 4
+        if tuple(round(c * 255) for c in px[i:i + 3]) != palette.rgb(name) or palette.name_at(u, v, agent=True) != name:
+            failed.append(f"agent palette {name}")
+    for name, spot in AGENT_SPOTS.items():
+        if palette.AGENT_CELLS[name] != spot:
+            failed.append(f"agent palette {name} moved to {palette.AGENT_CELLS[name]}")
+    if set(palette.RESERVED) & set(palette.AGENT_CELLS):
+        failed.append("a reserved color in the agent palette")
+    second = dict(palette="agent", size=(2, 2, 2), colors=["Cream", "Rust"])
+    expect("a color of the agent palette", None, with_shapes(box((0.6, 0.6, 0.6), at=(0, 0, 1.6), color="Rust Dark"), **second))
+    for label, changes, color in (("Teal on a model with the agent palette", second, "Teal"), ("Rust on a model with the shared palette", {}, "Rust")):
+        try:
+            expect(label, None, with_shapes(box((0.6, 0.6, 0.6), at=(0, 0, 1.6), color=color), **changes))
+        except ValueError as e:
+            print("ok    ", label, "is refused")
+        else:
+            failed.append(label)
     expect("color in a quarter of a cell", None, with_shapes(box((0.6, 0.6, 0.6), at=(0, 0, 1.6), color="Hair Blonde"),
                                                            colors=["Cream", "Hair Blonde"], size=(2, 2, 2)))
     print("ok     palette" if not failed else f"FAILED {failed}")
@@ -234,6 +262,15 @@ def test_export():
             print("ok    " if not errors else "FAILED", "export and open again", end, errors or "")
             if errors:
                 failed.append(end)
+            m = with_shapes(palette="agent", colors=["Cream", "Rust"], size=(2, 2, 2.2))
+            m.part("Lid", origin=(1, 0, 2)).add(box((1, 1, 0.2), base=(0.5, 0, 2), color="Rust"))
+            objects = [make_object(m, p) for p in m.parts]
+            colored, second = export.measure(objects), tmp / f"agent{end}"
+            export.write(objects, second)
+            errors = export.reopen(second, colored, picture=palette.AGENT_FILE)
+            wrong = export.reopen(second, colored)
+            if errors or not colored["test_Lid"]["area"]["Rust"] or (end == ".glb" and not wrong):
+                failed.append(f"agent palette in {end}: {errors}")
             before["test"]["high"] = before["test"]["high"] + 0.1
             before["test_Lid"]["triangles"] += 1
             found = export.reopen(path, before)
@@ -636,6 +673,320 @@ def test_game():
     whole, every, reach = Field("edge", ("plate",), 11.5, 12, 0.2, 2.4, 0.15, 2.5, {}).grid()
     print(f"       {len(whole)} plates fit whole, {len(every)} have their center inside and reach to {reach:.2f}")
 
+    # something in the hand: the hold point of every agent lies in the middle of a bar of about 0.2 thick
+    def grab(label, text, radius=0.095, at=(0, 0, 0), off=0.0, sleeve=None, look=False, plate=False):
+        hand = InHand("ping", at, (-90, 0, 0), also=("patch",))
+        hand.sleeve = {"in first person": sleeve} if sleeve else {}
+        m = fresh(kind="effect", origin="custom", game=hand)
+        m.part().add(box((0.6, 0.05, 0.8)) if plate else cylinder(radius, 0.8, at=(0, 0, off), sides=10))
+        r = check.Result()
+        objects = [make_object(m, p) for p in m.parts]
+        bpy.context.view_layer.update()
+        if look:
+            _, hand.at, hand.turn, _, _ = inhand.search(hand, inhand.shells(*inhand.flat(objects)), tries=6, near=True)[0]
+        hand.verify(objects, r)
+        good = not r.errors if text is None else any(text in e for e in r.errors)
+        print("ok    " if good else "FAILED", label, "" if good else f"-> {r.errors}")
+        if not good:
+            failed.append(label)
+
+    grab("a bar in the closed hand, with the hold that the search finds", None, look=True)
+    grab("a bar that is too thick for the hand", "into each other", radius=0.16)
+    grab("a bar that is too thin for the hand", "of air between the palm", radius=0.04)
+    grab("a bar beside the hand", "of air between the palm", at=(-0.4, 0, 0))
+    grab("an object whose origin is not in the center", "it must be the origin", off=0.05)
+    grab("a thin plate right through the fingers", "goes right through", plate=True)
+    grab("a forearm in the object", "forearm sinks", sleeve=(0.03, 10, -0.1))
+    grab("an arm that is too short", "too short", sleeve=(0, 10, 0.1))
+
+    # the text for the game against the same place in Blender, both as a matrix. Blender x, y, z is -x, z, y in Roblox
+    at, turn = (-0.2, -0.3, 0.4), (-81, 12, -22.5)
+    text = inhand.cframe(at, turn)
+    game = Matrix.Identity(4)
+    for kind, a, b, c in re.findall(r"CFrame\.(new|Angles)\(([^,]+), ([^,]+), (.+?)\)(?= \*|$)", text):
+        a, b, c = (float(re.search(r"-?\d[\d.]*(?=\)?$)", x)[0]) for x in (a, b, c))
+        game = game @ (Matrix.Translation((a, b, c)) if kind == "new" else Matrix.Rotation(math.radians(a), 4, "X") @ Matrix.Rotation(math.radians(b), 4, "Y") @ Matrix.Rotation(math.radians(c), 4, "Z"))
+    swap = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    want = swap @ inhand.place(at, turn) @ swap.inverted()
+    good = max(abs(game[i][j] - want[i][j]) for i in range(4) for j in range(4)) < 1e-4
+    print("ok    " if good else "FAILED", "a place written for the game", "" if good else f"-> {text}")
+    if not good:
+        failed.append("a place written for the game")
+
+
+def test_barrier():
+    """A wall of four panels in two steps, and the ways in which a step could be wrong."""
+    def judge(label, text, *extra, thick=0.7, wide=1.5, high=10.0, change=None, triangles=600, warns=False, which=1):
+        wall = Barrier(folds=((-1.5, 0.3), (0, -0.3), (1.5, 0.3)), most=triangles)
+        m = fresh(kind="effect", colors=["Gunmetal", "Ink"], size=(6, 0.8, 10), origin="custom", palette="agent", max_triangles=2400, states=("whole", "damaged"), game=wall)
+        for state in m.states:
+            for i in range(4):
+                wrong = state == "damaged" and i == which
+                panel = box((wide, thick, high) if wrong else (1.5, 0.7, 10), base=(-2.25 + 1.5 * i, 0, -2), color=("Gunmetal", "Gunmetal Light")[i % 2])
+                part = m.part(f"{state}_{i + 1}")
+                part.add(change(panel) if wrong and change else panel, *(extra if wrong else ()))
+        r = check.Result()
+        wall.verify([make_object(m, p) for p in m.parts], r)
+        said = r.warnings if warns else r.errors
+        good = not r.errors and not r.warnings if text is None else any(text in e and (warns or "damaged" in e) for e in said) and not any("Step whole" in e for e in r.errors)
+        print("ok    " if good else "FAILED", label, "" if good else f"-> {r.errors} {r.warnings}")
+        if not good:
+            failed.append(label)
+        return wall, m
+
+    wall, m = judge("a plain wall in two steps", None)
+    groove = lambda w, d, y=-0.35: lambda p: p.cut(box((w, 2 * d, 3), at=(-0.75, y, 4), color="Ink"))
+    judge("narrow grooves on both sides", None, change=lambda p: groove(0.2, 0.1, 0.35)(groove(0.2, 0.1)(p)))
+    judge("a groove that is too wide", "wide lies deeper", change=groove(0.5, 0.2))
+    judge("a hole", "straight lines pass", change=groove(0.1, 0.8))
+    judge("a slit between two panels", "straight lines pass", wide=1.49)
+    slant = lambda p: p.cut(box((0.05, 3, 3), at=(-0.75, 0, 4), rot=(0, 0, 50), color="Ink"))
+    judge("a slit that is open only at an angle", "lines of sight", change=slant)
+    judge("a crack that runs off the side", "seen at an angle", change=lambda p: p.cut(box((0.6, 0.3, 0.2), at=(-3, -0.35, 4), color="Ink")), which=0)
+    judge("a panel that is too low", "straight lines pass", high=9.95)
+    judge("a hinge that sticks out", "out of the box", box((0.2, 0.1, 0.2), at=(-0.75, -0.4, 5), color="Ink"))
+    judge("a wall that is too thin", "wide lies deeper", thick=0.4)
+    judge("too much of the accent", "has the accent", box((1.5, 0.76, 4), at=(-0.75, 0, 6), color="Patch"))
+    judge("small parts in the calm area", "must be calm", box((0.4, 0.76, 0.4), at=(-0.75, 0, 4), color="Leather"), warns=True)
+    judge("a part under the floor", "not plain under the floor", box((0.4, 0.76, 0.4), at=(-0.75, 0, -1), color="Cream"))
+    judge("a side that is different", "different from the front", box((1.4, 0.1, 5), at=(-0.75, -0.34, 4), color="Ink"), warns=True)
+    judge("too many triangles", "triangles, at most", triangles=11)
+
+    # the folds: the lines stay together, both ends come closer, and flat is exactly the wall as it was made
+    flat, half, shut = wall.pose(1), wall.pose(0.5), wall.pose(0)
+    apart = max((p[i] @ Vector((x, y, 3)) - p[i + 1] @ Vector((x, y, 3))).length for p in (flat, half, shut) for i, (x, y) in enumerate(wall.folds))
+    width = lambda p: max((m @ Vector((-3 + 1.5 * i + e, 0, 0))).x for i, m in enumerate(p) for e in (0, 1.5)) - min((m @ Vector((-3 + 1.5 * i + e, 0, 0))).x for i, m in enumerate(p) for e in (0, 1.5))
+    # the backs come together at a fold at the back
+    a, b = (shut[i] @ Vector((-1.5 + e, 0.3, 0)) for i, e in ((0, -1), (1, 1)))
+    good = apart < 1e-5 and abs(width(flat) - 6) < 1e-5 and width(shut) < width(half) < 6 and (a - b).length < 0.5 and max(abs(flat[i][j][k] - (j == k)) for i in range(4) for j in range(4) for k in range(4)) < 1e-6
+    print("ok    " if good else "FAILED", "the folds", f"{width(flat):.2f}, {width(half):.2f}, {width(shut):.2f} wide")
+    if not good:
+        failed.append("the folds")
+
+    # steps are looked at one by one: the same place is allowed between them, but not within one
+    m.size = (6, 0.7, 10)
+
+    def clear():
+        for o in list(bpy.data.meshes):          # takes the objects with it
+            bpy.data.meshes.remove(o)
+    clear()
+    expect("two steps in the same place", None, m)
+    clear()
+    m.parts[0].add(box((0.4, 0.7, 0.4), at=(-2.25, 0, 5), color="Ink"))
+    expect("flicker within one step", "Flicker", m)
+
+
+def dome_shape(inner=20.0, outer=20.6, bottom=-10.0, around=24, gap=0, colors=("Wine", "Wine Dark"), eyes=(0, 120, 240), eye_z=(9.5, 14.5), wide=9):
+    """A plain dome of flat panels whose inside lies at inner or further. gap: this many panels are left out of the wall, closed at the sides."""
+    rows = 10
+    low = math.asin(bottom / inner)
+    ups = [low + (math.pi / 2 - low) * k / rows for k in range(rows + 1)]
+    step = 2 * math.pi / around
+    flat = 1 / math.cos(step / 2) / math.cos((ups[1] - ups[0]) / 2)
+    v, f, c = [], [], []
+    for r in (inner * flat, outer):
+        for u in ups[:-1]:
+            z = bottom if u == ups[0] else r * math.sin(u)
+            w = math.sqrt(r * r - z * z)
+            v += [(w * math.cos(step * i), w * math.sin(step * i), z) for i in range(around)]
+        v.append((0, 0, r))
+    n = rows * around + 1
+    for side in (0, 1):
+        for k in range(rows):
+            for i in range(around):
+                j, base = (i + 1) % around, side * n
+                a, b = base + k * around + i, base + k * around + j
+                top = (base + n - 1,) if k == rows - 1 else (base + (k + 1) * around + j, base + (k + 1) * around + i)
+                face = (a, b, *top)
+                f.append(face if side else tuple(reversed(face)))
+                c.append(colors[0] if side else colors[1])
+    f += [(i, (i + 1) % around, n + (i + 1) % around, n + i) for i in range(around)]
+    c += [colors[0]] * around
+    shell = Shell(v, f, c)
+    marks = []
+    for turn in eyes:                           # a plain bent strip on the outside
+        a0, half, nx, nz = math.radians(turn - 90), wide / 2 / 16, 8, 6
+        pts, g = [], []
+        for r in (outer - 0.3, outer):
+            for k in range(nz + 1):
+                z = eye_z[0] + (eye_z[1] - eye_z[0]) * k / nz
+                w = math.sqrt(r * r - z * z)
+                pts += [(w * math.cos(a0 + half * q), w * math.sin(a0 + half * q), z) for q in (2 * i / nx - 1 for i in range(nx + 1))]
+        q = lambda r, z, i: (r * (nz + 1) + z) * (nx + 1) + i
+        for z in range(nz):
+            for i in range(nx):
+                g += [(q(1, z, i), q(1, z, i + 1), q(1, z + 1, i + 1), q(1, z + 1, i)), (q(0, z, i + 1), q(0, z, i), q(0, z + 1, i), q(0, z + 1, i + 1))]
+            g += [(q(0, z, 0), q(1, z, 0), q(1, z + 1, 0), q(0, z + 1, 0)), (q(1, z, nx), q(0, z, nx), q(0, z + 1, nx), q(1, z + 1, nx))]
+        for i in range(nx):
+            g += [(q(1, nz, i), q(1, nz, i + 1), q(0, nz, i + 1), q(0, nz, i)), (q(0, 0, i), q(0, 0, i + 1), q(1, 0, i + 1), q(1, 0, i))]
+        marks.append(raw(pts, g, "Cream"))
+    return shell, marks
+
+
+def test_screens():
+    """A sign and a dome, and the ways in which players could look through them or misjudge them."""
+    def judge(label, text, game, parts, warns=False, spoil=None):
+        m = fresh(kind="effect", origin="custom", palette="agent", colors=["Graphite", "Wine"], game=game)
+        for name, shapes in parts.items():
+            m.part(name).add(*shapes)
+        r = check.Result()
+        objects = [make_object(m, p) for p in m.parts]
+        if spoil:
+            spoil(objects)
+        game.verify(objects, r)
+        said = r.warnings if warns else r.errors
+        good = not r.errors and not r.warnings if text is None else any(text in e for e in said)
+        print("ok    " if good else "FAILED", label, "" if good else f"-> {r.errors} {r.warnings}")
+        if not good:
+            failed.append(label)
+
+    board = lambda size=(14, 0.3, 12), x=0, z=-2: box(size, base=(x, 0, z), color="Graphite")
+    cross = lambda x=-5.7, z=8.7, size=(1.8, 0.5, 1.8): box(size, at=(x, 0, z), color="Cream")
+    sign = lambda label, text, *shapes, target=None, **k: judge(label, text, Sign(), {"": shapes or (board(),), "cross": (target or cross(),)}, **k)
+    sign("a plain sign", None)
+    sign("a sun and shallow relief", None, board().cut(box((3, 0.08, 3), at=(0, -0.15, 7), color="Mustard")).cut(box((3, 0.08, 3), at=(0, 0.15, 7), color="Mustard")))
+    sign("a sign that is too narrow", "it runs from", board((13.96, 0.3, 12)))
+    sign("a cross on the wrong side", "has its middle at", target=cross(x=5.7))
+    sign("a cross that is too small", "has its middle at", target=cross(size=(1.7, 0.5, 1.7)))
+    sign("a hole in the sign", "straight lines pass", board().cut(box((0.2, 1, 0.2), at=(3, 0, 6), color="Ink")))
+    sign("a slit that is open only at an angle", "lines of sight", board().cut(box((0.1, 3, 6), at=(2, 0, 4), rot=(0, 0, 60), color="Ink")))
+    sign("relief that is too deep", "relief goes", board().cut(box((1, 0.2, 1), at=(3, -0.15, 7), color="Ink")))
+    sign("another picture on the back", "back differs", board().cut(box((3, 0.08, 3), at=(3, -0.15, 8), color="Mustard")))
+    sign("small things where heads appear", "only large surfaces", board().cut(box((1, 0.08, 1), at=(3, -0.15, 4), color="Cream")).cut(box((1, 0.08, 1), at=(3, 0.15, 4), color="Cream")), warns=True)
+    sign("a picture under the floor", "under the floor", board().cut(box((1, 0.08, 1), at=(3, -0.15, -1), color="Mustard")).cut(box((1, 0.08, 1), at=(3, 0.15, -1), color="Mustard")))
+
+    def dome(label, text, spoil=None, most=4000, **k):
+        shell, marks = dome_shape(**k)
+        judge(label, text, Dome(most=most), {"": (shell, *marks)}, spoil=spoil)
+    dome("a plain dome", None)
+    dome("panels that are too large", "a panel comes to", around=12, outer=20.6, inner=19.5)
+    dome("a dome that is too large", "a corner lies", outer=20.7)
+    dome("a dome that ends too high", "the lowest point", bottom=-9)
+    dome("an inside that is as light as the outside", "must be darker", colors=("Wine", "Wine Light"))
+    dome("an accent that is no seam", "only narrow seams", colors=("Banner", "Wine Dark"))
+    dome("a dome with two eyes", "no eye at 240", eyes=(0, 120))
+    dome("eyes at unequal distances", "equal distances", eyes=(0, 120, 250))
+    dome("an eye that is too low", "it must be between", eye_z=(7, 12))
+    dome("an eye that is too small", "wide, at least", wide=4)
+    dome("too many triangles", "the request allows", most=400)
+
+    def slit(objects):                          # one panel shrinks a little, on both sides
+        bm = bmesh.new()
+        bm.from_mesh(objects[0].data)
+        bm.faces.ensure_lookup_table()
+        picked = [f for f in bm.faces if (f.calc_center_median().normalized() - Vector((0.05, 0.85, 0.53)).normalized()).length < 0.14]
+        near = min(picked, key=lambda f: (f.calc_center_median().normalized() - Vector((0.05, 0.85, 0.53)).normalized()).length)
+        d = near.calc_center_median().normalized()
+        both = [f for f in picked if (f.calc_center_median().normalized() - d).length < 0.02]
+        for f in both:
+            c = f.calc_center_median()
+            new = bmesh.ops.split(bm, geom=[f])["geom"]
+            for v in {v for g in new if isinstance(g, bmesh.types.BMFace) for v in g.verts}:
+                v.co = c + (v.co - c) * 0.96
+        bm.to_mesh(objects[0].data)
+        bm.free()
+    dome("a narrow gap around one panel", "lines of sight", spoil=slit)
+
+    # something that floats above the open hand
+    def above(label, text, at):
+        hand = InHand("banner", at, (-90, -80, 0), above=0.4)
+        m = fresh(kind="effect", origin="custom", game=hand)
+        m.part().add(box((0.5, 0.5, 0.3)))
+        r = check.Result()
+        objects = [make_object(m, p) for p in m.parts]
+        bpy.context.view_layer.update()
+        hand.verify(objects, r)
+        good = not r.errors if text is None else any(text in e for e in r.errors)
+        print("ok    " if good else "FAILED", label, "" if good else f"-> {r.errors}")
+        if not good:
+            failed.append(label)
+    above("something above the open hand", None, (0, 0.05, -0.42))
+    above("something that rests on the hand", "must float above", (0, 0.05, -0.2))
+    above("something far above the hand", "it must be 0.03 to", (0, 0.05, -0.8))
+
+
+def cable_piece(m, name, x, ends="round", wide=0.13, extra=0.0, long=1.4, sides=4):
+    """A piece of cable with half round ends, lying along Y at this x."""
+    reach, rings = long / 2 - 0.13, []
+    for inward, z in ((0, 0), (0, 0.07), (0.06, 0.16)):
+        r = wide - inward
+        half = [(math.cos(math.pi * k / sides) * r, math.sin(math.pi * k / sides) * r) for k in range(sides + 1)]
+        if ends == "square":
+            half = [(r, 0.13 - inward), (-r, 0.13 - inward)]
+        rings.append([(x + a, reach + b, z) for a, b in half] + [(x - a, -reach - b, z) for a, b in half])
+    n = len(rings[0])
+    v = [p for ring in rings for p in ring]
+    f = [tuple(range(n))[::-1], tuple(range(2 * n, 3 * n))] + [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(2) for i in range(n)]
+    high = 0.16 + (0.08 if extra else 0)
+    part = m.part(name, (x, 0, high / 2))
+    part.add(raw(v, f, "Branch"))
+    if extra:
+        part.add(box((0.26 + extra, 0.2, high), base=(x, 0, 0), color="Leather"))
+
+
+def test_ground():
+    """Loose pieces of cable, a part that turns, and something that stands on the map, and how each could be wrong."""
+    def judge(label, text, game, build):
+        m = fresh(kind="effect", origin="custom", palette="agent", game=game)
+        build(m)
+        r = check.Result()
+        objects = [make_object(m, p) for p in m.parts]
+        bpy.context.view_layer.update()
+        game.verify(objects, r)
+        good = not r.errors if text is None else any(text in e for e in r.errors)
+        print("ok    " if good else "FAILED", label, "" if good else f"-> {r.errors} {r.facts}")
+        if not good:
+            failed.append(label)
+        return r.facts.get("game")
+
+    def cable(a={}, b={}, plug=(0.42, 0.8, 0.26)):
+        def build(m):
+            cable_piece(m, "piece_a", -1, **a)
+            cable_piece(m, "piece_b", 0, **{"extra": 0.04, **b})
+            m.part("plug", (1, 0, plug[2] / 2)).add(box(plug, base=(1, 0, 0), color="Gunmetal"))
+        return build
+    f = judge("a cable with round ends", None, LaidCable(), cable())
+    print("       bends:", [tuple(round(x, 4) for x in b) for b in f["bends"]], "scale", [round(x, 3) for x in f["scale"]])
+    judge("square ends, which leave a corner", "in a bend", LaidCable(), cable(dict(ends="square"), dict(ends="square")))
+    judge("ends with too few facets", "inside the full round", LaidCable(), cable(dict(sides=2), dict(sides=2)))
+    judge("a second piece that is narrower", "cross-section of piece_b", LaidCable(), cable(b=dict(wide=0.115)))
+    judge("a piece that is too short", "piece_a is", LaidCable(), cable(dict(long=1.35)))
+    judge("a clip that is too wide", "piece_b is", LaidCable(), cable(b=dict(extra=0.08)))
+    judge("a plug that is too small", "plug is", LaidCable(), cable(plug=(0.42, 0.7, 0.26)))
+
+    def plant(leaves=((0, 0, 1.75, 1.5, 1.5, 1.5),), off=0.0):
+        def build(m):
+            p = m.part()
+            p.add(cylinder(0.5, 1.05, base=(0, 0, off), sides=10, color="Branch"))
+            for x, y, z, a, b, c in leaves:
+                p.add(box((a, b, c), at=(x, y, z), color="Branch"))
+        return build
+    judge("a plant that fills its box", None, Standing(), plant())
+    judge("a plant that sticks out", "out of the box", Standing(), plant(((0, 0, 1.75, 1.7, 1.5, 1.5),)))
+    judge("a plant that is too high", "out of the box", Standing(), plant(((0, 0, 1.95, 1.5, 1.5, 1.5),)))
+    judge("a plant that floats", "lowest point", Standing(), plant(off=0.05))
+    judge("a plant with a gap in the middle", "of the middle is a gap", Standing(), plant(((0.6, 0, 1.6, 0.2, 0.2, 1.8), (-0.6, 0, 1.6, 0.2, 0.2, 1.8), (0, 0, 2.3, 1.4, 0.2, 0.2))))
+
+    def toy(wing=0.1, ear=-0.2, high=0.3):
+        def build(m):
+            m.part().add(box((0.3, 0.6, 0.2), at=(0, 0, 0), color="Gunmetal"), box((0.3, 0.05, 0.3), at=(0, ear, 0.2), color="Gunmetal"))
+            m.part("key", (0, 0.05, 0.1)).add(cylinder(0.03, 0.3, at=(0, 0.05, 0.17), color="Byte"), box((2 * wing, 0.04, 0.12), at=(0, 0.05, high), color="Byte"))
+        return build
+
+    def spins(label, right, build):
+        m = fresh(kind="effect", origin="custom", palette="agent")
+        build(m)
+        objects = [make_object(m, p) for p in m.parts]
+        bpy.context.view_layer.update()
+        free = ground.turn_free(objects, "key", 0.045)
+        good = right(dict(free))
+        print("ok    " if good else "FAILED", label, "" if good else f"-> {free}")
+        if not good:
+            failed.append(label)
+    spins("a key with room all the way around", lambda d: len(d) == 24 and 0.05 < min(d.values()) < 0.2, toy())
+    spins("a key that hits an ear when it has turned", lambda d: d[0] > 0.01 and d[90] < 0, toy(wing=0.28))
+    spins("a key that lies on the body", lambda d: min(d.values()) < 0, toy(high=0.15))
+
 
 def test_kit():
     """A set with a wall, and the ways in which a piece could leave its box."""
@@ -666,7 +1017,7 @@ def test_kit():
 def test_area():
     """The Bakery, the Basin, the Cold Hall, the Quay and Nets with Steps, with their finished pieces, and the ways in which an area could be put together wrong."""
     import runpy
-    from oc.area import rounding
+    from oc.area import Scene, rounding
 
     # a hole that is only a rounding error along an edge, and slits that are not. Seen from 30 and from 100 studs, at many angles
     for far in (30, 100):
@@ -754,7 +1105,7 @@ def test_area():
     area, places = start("nets_area")                           # two groups of the block version in one area
     judge("Nets and Steps", None)
     judge("a post that narrows the way into Steps", "Opening Street-E", shift("harbor_walls_cream_upright", 2, 0.3, 4))
-    judge("a skin in one plane with the plain wall under it", "Overlapping", shift("harbor_walls_nets_face_corner", 0, -0.015))
+    judge("a skin in one plane with the plain wall under it", "Overlapping", shift("harbor_walls_nets_face_3", 2, -0.25))
     judge("a clock with one leg over the passage", "steps_clock floats", shift("steps_clock", 0, 2))
     judge("a clock that hangs above both its roofs", "steps_clock floats", shift("steps_clock", 1, 0.5))
     judge("a crane over the water", "nets_crane floats", shift("nets_crane", 0, -4))
@@ -774,17 +1125,38 @@ def test_area():
             m.update()
         return spoil
     inside = lambda c, k: all(a - 0.1 <= v <= b + 0.1 for a, v, b in zip(k["low"], c, k["high"]))
-    area.known_faults = ()
-    judge("the fold on the crane without its exception", "Holes: {'nets_crane'")
-    area.known_faults = (dict(known[0], piece="steps_clock"),)
-    judge("an exception that belongs to another piece", "Holes: {'nets_crane'")
+
+    # look straight at the known place from many sides. The random looks of the area check don't always hit something this small
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    area.places = places
+    area.load()
+    area.world = Scene([*area.new, *area.around])
+    crane, rand, hits = next(o for o in area.new if o.name.startswith("nets_crane#")), random.Random(5), []
+    for _ in range(20000):
+        at = crane.matrix_basis @ Vector([rand.uniform(a, b) for a, b in zip(known[0]["low"], known[0]["high"])])
+        way = Vector([rand.gauss(0, 1) for _ in range(3)]).normalized()
+        hit = area.world.tree.ray_cast(at - way * 3, way)
+        if hit[0] is not None and hit[1].dot(way) > 1e-3 and area.world.owner[hit[2]] == crane.name:
+            p = crane.matrix_basis.inverted() @ hit[0]
+            if all(a <= v <= b for a, v, b in zip(known[0]["low"], p, known[0]["high"])):
+                hits.append((hit, way))
+
+    def accepts(label, faults, right):
+        area.known_faults = faults
+        n = sum(area._known_fault(*h) for h in hits)
+        good = bool(hits) and right(n)
+        print("ok    " if good else "FAILED", f"{label}, {n} of {len(hits)} looks accepted")
+        if not good:
+            failed.append(label)
+    accepts("the fold on the crane with its exception", known, lambda n: n > 0)
+    accepts("the fold on the crane without its exception", (), lambda n: n == 0)
+    accepts("an exception that belongs to another piece", (dict(known[0], piece="steps_clock"),), lambda n: n == 0)
+    accepts("the known place with nothing right behind it", (dict(known[0], behind=0.001),), lambda n: n < len(hits) / 100)    # at the crease it does lie that close
+    accepts("the same fault just outside the known place", (dict(known[0], low=(-3.70, 0.12, 7.33), high=(-2.59, 0.97, 7.44)),), lambda n: n == 0)
     area.known_faults = known
     judge("a second fault on the crane, on its spool", "Holes: {'nets_crane'", spoil=flip("nets_crane", lambda c, n: 7 < c.z < 12 and c.x * 0.6 - c.y * 0.8 > 4.5))
     judge("a second fault on the crane, on its cab", "Holes: {'nets_crane'", spoil=flip("nets_crane", lambda c, n: 5.5 < c.z < 7.2 and -5.1 < c.x < -4.2 and c.y < 1.8 and n.x * -0.8 - n.y * 0.6 > 0.99 and not inside(c, known[0])))
-    area.known_faults = (dict(known[0], behind=0.001),)
-    judge("the known place with nothing right behind it", "Holes: {'nets_crane'")
-    area.known_faults = (dict(known[0], high=(-2.59, 0.97, 7.22)),)
-    judge("the same fault just outside the known place", "Holes: {'nets_crane'")
+
 
     area, places = start("laundry_area")
     judge("Laundry and the Alley", None)
@@ -796,7 +1168,7 @@ def test_area():
     judge("a floppy disk that hangs in the air", "floppy floats", shift("laundry_details_drying_floppy", 2, 1))
 
 for part in PARTS:
-    {"shapes": test_shapes, "broken": test_broken, "export": test_export, "rig": test_rig, "weapon": test_weapon, "map": test_map, "cloud": test_cloud, "game": test_game, "kit": test_kit, "area": test_area}[part]()
+    {"shapes": test_shapes, "broken": test_broken, "export": test_export, "rig": test_rig, "weapon": test_weapon, "map": test_map, "cloud": test_cloud, "game": test_game, "barrier": test_barrier, "screens": test_screens, "ground": test_ground, "kit": test_kit, "area": test_area}[part]()
 print(f"\nSELFTEST {" ".join(PARTS)} {'PASSED' if not failed else 'FAILED: ' + ', '.join(failed)}")
 if failed:
     raise SystemExit(1)

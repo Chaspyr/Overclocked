@@ -22,7 +22,8 @@ local SWITCH_KEY = Enum.KeyCode.ButtonY
 
 local XBOX_NAMES = { L1 = "LB", R1 = "RB", L2 = "LT", R2 = "RT", L3 = "LS", R3 = "RS", Select = "View" }
 local DPAD_NAMES = { DPadUp = "Up", DPadDown = "Down", DPadLeft = "Left", DPadRight = "Right" }
-local MOUSE_NAMES = { MouseLeftButton = "Left click", MouseRightButton = "Right click" }
+-- Roblox has no text for these.
+local OTHER_NAMES = { MouseLeftButton = "Left click", MouseRightButton = "Right click", Tab = "Tab" }
 
 local Controls = {}
 
@@ -74,7 +75,7 @@ end
 
 -- The name of a key or button, short enough for a small box.
 function Controls.KeyName(key: Enum.KeyCode): string
-	local short = DPAD_NAMES[key.Name] or MOUSE_NAMES[key.Name]
+	local short = DPAD_NAMES[key.Name] or OTHER_NAMES[key.Name]
 	if short then
 		return short
 	end

@@ -6,6 +6,8 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local MAX_DROP = 200
+-- Small things that nothing should land on: thrown abilities, the ends of tripwires, and the practice targets.
+local IGNORED = { "AbilityObjects", "TestRange" }
 
 local Ground = {}
 
@@ -14,6 +16,12 @@ function Ground.IgnorePlayers(): RaycastParams
 	for _, player in Players:GetPlayers() do
 		if player.Character then
 			table.insert(characters, player.Character)
+		end
+	end
+	for _, name in IGNORED do
+		local folder = Workspace:FindFirstChild(name)
+		if folder then
+			table.insert(characters, folder)
 		end
 	end
 	local params = RaycastParams.new()
